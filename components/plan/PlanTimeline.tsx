@@ -1,16 +1,20 @@
 import { TIPOS_FASE, type FasePlan } from '@/lib/plan-tipos'
 import { diasEntre, fechaCorta, sumarDias } from '@/lib/fechas'
+import type { CargasRutina } from '@/lib/cargas'
+import { GraficaFase } from './GraficaFase'
 
 const finDeFase = (f: FasePlan) => sumarDias(f.fecha_inicio, f.semanas * 7 - 1)
 
 interface Props {
+  /** Con la rutina activa, cada fase muestra sus gráficas. */
+  cargas?: CargasRutina | null
   fases: FasePlan[]
   hoy: string
   /** Botones de cada fase (solo para el profe). */
   acciones?: (fase: FasePlan) => React.ReactNode
 }
 
-export function PlanTimeline({ fases, hoy, acciones }: Props) {
+export function PlanTimeline({ fases, hoy, acciones, cargas }: Props) {
   if (fases.length === 0) return null
 
   // Una celda por semana, desde la primera fase hasta el final de la última.
@@ -61,6 +65,7 @@ export function PlanTimeline({ fases, hoy, acciones }: Props) {
                     {TIPOS_FASE[f.tipo].label} · {fechaCorta(f.fecha_inicio)} – {fechaCorta(finDeFase(f))} · {f.semanas} {f.semanas === 1 ? 'semana' : 'semanas'}
                   </p>
                   {f.objetivo && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{f.objetivo}</p>}
+                  {cargas && <GraficaFase fase={f} cargas={cargas} hoy={hoy} />}
                 </div>
                 {acciones?.(f)}
               </div>

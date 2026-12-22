@@ -2,12 +2,12 @@
 
 import { useState } from 'react'
 import { TrendingUp, Dumbbell, ChevronDown, ChevronUp, Moon, Zap, Scale, Pencil, Trash2, Check, X, ArrowUp, ArrowDown, Sparkles, Ruler } from 'lucide-react'
-import { grupoColor, DESCANSO_CONFIG, RPE_CONFIG, rpeButtonColor } from '@/lib/utils'
+import { grupoColor, DESCANSO_CONFIG, RPE_CONFIG, rpeButtonColor, getHoyChile } from '@/lib/utils'
+import { agrupar, type Agrupacion, type Barra } from '@/lib/progreso-series'
 import { PesoCard } from '@/components/alumno/PesoCard'
 import { MedidasCard } from '@/components/alumno/MedidasCard'
 import type {
   DatosEstadisticas,
-  PuntoTemporal,
   SesionHistorial,
   RegistroHistorial,
   RegistroBienestar,
@@ -61,37 +61,37 @@ function descansoBarColor(val: number): string {
   return 'bg-emerald-600'
 }
 
-function RPEBarChart({ puntos }: { puntos: PuntoTemporal[] }) {
-  const ticks = [2, 4, 6, 8, 10]
+/** Barras de un promedio por día, semana o mes. */
+function PromedioChart({ barras, maximo, ticks, color }: {
+  barras: Barra[]
+  maximo: number
+  ticks: number[]
+  color: (v: number) => string
+}) {
   return (
     <div>
       <div className="flex">
-        <div className="flex flex-col-reverse justify-between w-5 pr-1.5 shrink-0" style={{ height: CHART_H }}>
+        <div className="relative w-5 shrink-0" style={{ height: CHART_H }}>
           {ticks.map((n) => (
-            <span key={n} className="block text-right text-[9px] text-slate-400 leading-none">{n}</span>
+            <span key={n} className="absolute right-1.5 text-[9px] leading-none text-slate-400" style={{ bottom: `calc(${(n / maximo) * 100}% - 4px)` }}>{n}</span>
           ))}
         </div>
         <div className="relative flex-1 border-l border-slate-100" style={{ height: CHART_H }}>
           {ticks.map((n) => (
-            <div key={n} className="absolute left-0 right-0 border-t border-slate-100" style={{ top: `${((10 - n) / 10) * 100}%` }} />
+            <div key={n} className="absolute left-0 right-0 border-t border-slate-100" style={{ bottom: `${(n / maximo) * 100}%` }} />
           ))}
           <div className="absolute inset-0 flex items-end gap-px px-1">
-            {puntos.map((p, i) => {
-              const hasRPE = p.rpe !== null
-              const pct = hasRPE ? (p.rpe! / 10) * 100 : 0
+            {barras.map((p) => {
+              const pct = p.valor === null ? 0 : (p.valor / maximo) * 100
               return (
-                <div key={i} className="relative flex flex-1 items-end h-full">
+                <div key={p.clave} className="relative flex h-full flex-1 items-end">
                   <div
-                    className={`w-full transition-all ${
-                      !hasRPE
-                        ? p.esHoy ? 'bg-blue-100 rounded-sm' : 'bg-slate-100 rounded-sm'
-                        : `rounded-t-sm ${rpeBarColor(p.rpe!)}`
-                    }${hasRPE && p.esHoy ? ' ring-2 ring-blue-400 ring-offset-[1px]' : ''}`}
-                    style={{ height: hasRPE ? `${pct}%` : '3px', minHeight: hasRPE ? '4px' : '3px' }}
+                    className={`w-full rounded-t-sm ${p.valor === null ? 'bg-slate-100' : color(p.valor)}`}
+                    style={{ height: p.valor === null ? '3px' : `${pct}%`, minHeight: '3px' }}
                   />
-                  {hasRPE && (
-                    <span className="absolute left-0 right-0 text-center text-[8px] font-bold leading-none text-slate-700 pointer-events-none" style={{ bottom: `calc(${pct}% + 3px)` }}>
-                      {p.rpe}
+                  {p.valor !== null && (
+                    <span className="pointer-events-none absolute left-0 right-0 text-center text-[8px] font-bold leading-none text-slate-700" style={{ bottom: `calc(${pct}% + 3px)` }}>
+                      {p.valor.toLocaleString('es-CL')}
                     </span>
                   )}
                 </div>
@@ -100,65 +100,11 @@ function RPEBarChart({ puntos }: { puntos: PuntoTemporal[] }) {
           </div>
         </div>
       </div>
-      <div className="flex mt-1.5 pl-5">
-        {puntos.map((p, i) => (
-          <div key={i} className="flex-1 text-center">
-            <span className={`block text-[9px] leading-none ${p.esHoy ? 'font-bold text-blue-600' : p.sesiones === 0 ? 'text-slate-300' : 'text-slate-500'}`}>
-              {p.label}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function DescansoBarChart({ puntos }: { puntos: PuntoTemporal[] }) {
-  const ticks = [1, 3, 5, 7]
-  return (
-    <div>
-      <div className="flex">
-        <div className="flex flex-col-reverse justify-between w-5 pr-1.5 shrink-0" style={{ height: CHART_H }}>
-          {ticks.map((n) => (
-            <span key={n} className="block text-right text-[9px] text-slate-400 leading-none">{n}</span>
-          ))}
-        </div>
-        <div className="relative flex-1 border-l border-slate-100" style={{ height: CHART_H }}>
-          {ticks.map((n) => (
-            <div key={n} className="absolute left-0 right-0 border-t border-slate-100" style={{ top: `${((7 - n) / 7) * 100}%` }} />
-          ))}
-          <div className="absolute inset-0 flex items-end gap-px px-1">
-            {puntos.map((p, i) => {
-              const hasDes = p.descanso !== null
-              const pct = hasDes ? (p.descanso! / 7) * 100 : 0
-              return (
-                <div key={i} className="relative flex flex-1 items-end h-full">
-                  <div
-                    className={`w-full transition-all ${
-                      !hasDes
-                        ? p.esHoy ? 'bg-blue-100 rounded-sm' : 'bg-slate-100 rounded-sm'
-                        : `rounded-t-sm ${descansoBarColor(p.descanso!)}`
-                    }${hasDes && p.esHoy ? ' ring-2 ring-blue-400 ring-offset-[1px]' : ''}`}
-                    style={{ height: hasDes ? `${pct}%` : '3px', minHeight: hasDes ? '4px' : '3px' }}
-                  />
-                  {hasDes && (
-                    <span className="absolute left-0 right-0 text-center text-[8px] font-bold leading-none text-slate-700 pointer-events-none" style={{ bottom: `calc(${pct}% + 3px)` }}>
-                      {p.descanso}
-                    </span>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </div>
-      <div className="flex mt-1.5 pl-5">
-        {puntos.map((p, i) => (
-          <div key={i} className="flex-1 text-center">
-            <span className={`block text-[9px] leading-none ${p.esHoy ? 'font-bold text-blue-600' : p.descanso === null ? 'text-slate-300' : 'text-slate-500'}`}>
-              {p.label}
-            </span>
-          </div>
+      <div className="mt-1.5 flex pl-5">
+        {barras.map((p) => (
+          <span key={p.clave} className={`flex-1 text-center text-[9px] leading-none ${p.actual ? 'font-bold text-blue-600' : p.valor === null ? 'text-slate-300' : 'text-slate-500'}`}>
+            {p.label}
+          </span>
         ))}
       </div>
     </div>
@@ -209,47 +155,37 @@ function RPEEjerciciosChart({ ejercicios }: { ejercicios: RpeEjercicio[] }) {
 
 // ── Stats Section ─────────────────────────────────────────────────────────────
 
-type Periodo = 'diario' | 'semanal' | 'mensual'
-
-const PERIODO_LABELS: Record<Periodo, string> = {
-  diario: 'Hoy',
-  semanal: 'Esta semana',
-  mensual: 'Últimas 4 semanas',
+const PERIODO_LABELS: Record<Agrupacion, string> = {
+  dia: 'Últimos 14 días',
+  semana: 'Promedio de 8 semanas',
+  mes: 'Promedio de 6 meses',
 }
 
-function PeriodoTabs({
-  periodo,
-  onChange,
-  periodos = ['diario', 'semanal', 'mensual'],
-}: {
-  periodo: Periodo
-  onChange: (p: Periodo) => void
-  periodos?: Periodo[]
-}) {
+function PeriodoTabs({ periodo, onChange }: { periodo: Agrupacion; onChange: (p: Agrupacion) => void }) {
   return (
     <div className="flex rounded-xl bg-slate-100 p-1">
-      {periodos.map((p) => (
+      {([['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes']] as const).map(([id, label]) => (
         <button
-          key={p}
-          onClick={() => onChange(p)}
-          className={`flex-1 rounded-lg py-1.5 text-xs font-semibold capitalize transition-colors ${
-            periodo === p ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500'
+          key={id}
+          type="button"
+          onClick={() => onChange(id)}
+          className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
+            periodo === id ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500'
           }`}
         >
-          {p.charAt(0).toUpperCase() + p.slice(1)}
+          {label}
         </button>
       ))}
     </div>
   )
 }
 
-function EstadisticasTab({ estadisticas, rpeHoy = [] }: { estadisticas: DatosEstadisticas; rpeHoy?: RpeEjercicio[] }) {
-  const [periodo, setPeriodo] = useState<Periodo>('semanal')
-  const puntos = estadisticas[periodo]
-
-  const tieneDatos = periodo === 'diario'
-    ? rpeHoy.length > 0
-    : puntos.some((p) => p.rpe !== null)
+function EstadisticasTab({ historial, rpeHoy = [] }: { historial: SesionHistorial[]; rpeHoy?: RpeEjercicio[] }) {
+  const [periodo, setPeriodo] = useState<Agrupacion>('dia')
+  const registros = historial.flatMap((s) =>
+    s.registros.flatMap((r) => (r.rpe === null ? [] : [{ fecha: s.fecha, valor: r.rpe }])),
+  )
+  const barras = agrupar(registros, periodo, getHoyChile())
 
   return (
     <div className="space-y-4">
@@ -262,22 +198,14 @@ function EstadisticasTab({ estadisticas, rpeHoy = [] }: { estadisticas: DatosEst
           <span className="ml-auto text-xs text-slate-400">{PERIODO_LABELS[periodo]}</span>
         </div>
 
-        {tieneDatos ? (
+        {barras.some((b) => b.valor !== null) ? (
           <div className="px-4 pt-4 pb-3">
-            {periodo === 'diario'
-              ? <RPEEjerciciosChart ejercicios={rpeHoy} />
-              : <RPEBarChart puntos={puntos} />
-            }
+            <PromedioChart barras={barras} maximo={10} ticks={[2, 4, 6, 8, 10]} color={rpeBarColor} />
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
             <Zap className="h-10 w-10 text-slate-200" />
-            <p className="text-sm text-slate-400">
-              {periodo === 'diario'
-                ? 'Sin ejercicios con RPE registrados hoy.'
-                : 'Sin entrenamientos registrados en este período.'
-              }
-            </p>
+            <p className="text-sm text-slate-400">Sin entrenamientos con RPE en este período.</p>
           </div>
         )}
 
@@ -289,6 +217,13 @@ function EstadisticasTab({ estadisticas, rpeHoy = [] }: { estadisticas: DatosEst
           ))}
         </div>
       </div>
+
+      {periodo === 'dia' && rpeHoy.length > 0 && (
+        <div className="rounded-2xl bg-white px-4 pt-3 pb-3 shadow-sm ring-1 ring-slate-100">
+          <p className="mb-4 text-sm font-semibold text-slate-700">Hoy, por ejercicio</p>
+          <RPEEjerciciosChart ejercicios={rpeHoy} />
+        </div>
+      )}
     </div>
   )
 }
@@ -297,23 +232,20 @@ function EstadisticasTab({ estadisticas, rpeHoy = [] }: { estadisticas: DatosEst
 
 function SuenoTab({
   bienestar,
-  estadisticas,
   onDeleteBienestar,
 }: {
   bienestar: RegistroBienestar[]
-  estadisticas: DatosEstadisticas
   onDeleteBienestar?: (id: string) => void
 }) {
-  const [periodo, setPeriodo] = useState<Periodo>('semanal')
+  const [periodo, setPeriodo] = useState<Agrupacion>('dia')
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
-  const puntos = estadisticas[periodo]
-  const tieneDatos = puntos.some((p) => p.descanso !== null)
+  const barras = agrupar(bienestar.map((b) => ({ fecha: b.fecha, valor: b.descanso })), periodo, getHoyChile())
+  const tieneDatos = barras.some((b) => b.valor !== null)
 
   return (
     <div className="space-y-4">
-      {/* Solo semanal y mensual: el diario de sueño no aporta info útil */}
-      <PeriodoTabs periodo={periodo} onChange={setPeriodo} periodos={['semanal', 'mensual']} />
+      <PeriodoTabs periodo={periodo} onChange={setPeriodo} />
 
       {/* Chart */}
       <div className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-100 overflow-hidden">
@@ -325,7 +257,7 @@ function SuenoTab({
 
         {tieneDatos ? (
           <div className="px-4 pt-4 pb-3">
-            <DescansoBarChart puntos={puntos} />
+            <PromedioChart barras={barras} maximo={7} ticks={[1, 3, 5, 7]} color={(v) => descansoBarColor(Math.round(v))} />
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
@@ -1134,7 +1066,6 @@ interface Props {
 }
 
 export function ProgresoCliente({
-  estadisticas,
   historial,
   bienestar = [],
   pesos = [],
@@ -1201,7 +1132,7 @@ export function ProgresoCliente({
         </div>
         {totalRegistros > 0 && (
           <p className="mt-2 text-sm text-slate-400">
-            {totalRegistros} registro{totalRegistros !== 1 ? 's' : ''} · {historial.length} sesión{historial.length !== 1 ? 'es' : ''}
+            {totalRegistros} registro{totalRegistros !== 1 ? 's' : ''} · {historial.length} {historial.length !== 1 ? 'sesiones' : 'sesión'}
           </p>
         )}
       </div>
@@ -1227,11 +1158,10 @@ export function ProgresoCliente({
         ))}
       </div>
 
-      {tab === 'estadisticas' && <EstadisticasTab estadisticas={estadisticas} rpeHoy={rpeHoy} />}
+      {tab === 'estadisticas' && <EstadisticasTab historial={localHistorial} rpeHoy={rpeHoy} />}
       {tab === 'sueno' && (
         <SuenoTab
           bienestar={localBienestar}
-          estadisticas={estadisticas}
           onDeleteBienestar={onDeleteBienestar ? handleDeleteBienestar : undefined}
         />
       )}

@@ -21,6 +21,10 @@ export interface CargasRutina {
   nombre: string
   semanas: CargaSemana[]
   semanaActual: number | null
+  /** Fecha de inicio de la rutina. */
+  inicio: string | null
+  /** Falso si quien mira no puede ver semanas que aún no llegan. */
+  verFuturo: boolean
 }
 
 interface EjercicioFila {
@@ -119,6 +123,8 @@ export async function getCargas(alumnoId: string, visibilidad: Visibilidad = VIS
   return {
     nombre: rutina.nombre,
     semanaActual: actual,
+    inicio,
+    verFuturo: visibilidad.ver_semanas_futuras,
     semanas: numeros
       .filter((n) => n <= tope)
       .map((n) =>

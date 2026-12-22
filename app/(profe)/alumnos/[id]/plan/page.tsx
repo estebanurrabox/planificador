@@ -33,7 +33,7 @@ export default async function PlanAlumnoPage({ params }: { params: Promise<{ id:
           Para usar el plan macro falta correr la migración 013 en Supabase.
         </p>
       ) : (
-        <PlanEditor alumnoId={id} fases={fases} hoy={getHoyChile()} />
+        <PlanEditor alumnoId={id} fases={fases} hoy={getHoyChile()} cargas={cargas} />
       )}
 
       <div className="mt-8">

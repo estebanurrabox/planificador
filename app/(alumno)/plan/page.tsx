@@ -26,7 +26,7 @@ export default async function PlanPage() {
       )}
       <div className="space-y-8">
         {cargas && <CargasSemanales cargas={cargas} fases={fases} />}
-        <PlanTimeline fases={fases} hoy={getHoyChile()} />
+        <PlanTimeline fases={fases} hoy={getHoyChile()} cargas={cargas} />
       </div>
     </div>
   )

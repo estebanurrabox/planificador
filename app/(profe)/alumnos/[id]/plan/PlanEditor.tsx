@@ -7,11 +7,12 @@ import { Button } from '@/components/ui/Button'
 import { PlanTimeline } from '@/components/plan/PlanTimeline'
 import { TIPOS_FASE, type FasePlan } from '@/lib/plan-tipos'
 import { sumarDias, lunesDe } from '@/lib/fechas'
+import type { CargasRutina } from '@/lib/cargas'
 import { eliminarFase, guardarFase } from './actions'
 
 const INPUT = 'w-full rounded-lg border border-slate-200 bg-transparent px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500'
 
-export function PlanEditor({ alumnoId, fases, hoy }: { alumnoId: string; fases: FasePlan[]; hoy: string }) {
+export function PlanEditor({ alumnoId, fases, hoy, cargas }: { alumnoId: string; fases: FasePlan[]; hoy: string; cargas: CargasRutina | null }) {
   // null = cerrado, 'nueva' = alta, fase = edición
   const [edicion, setEdicion] = useState<FasePlan | 'nueva' | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -61,6 +62,7 @@ export function PlanEditor({ alumnoId, fases, hoy }: { alumnoId: string; fases: 
       <PlanTimeline
         fases={fases}
         hoy={hoy}
+        cargas={cargas}
         acciones={(f) => (
           <div className="flex shrink-0 gap-1">
             <button type="button" title="Editar fase" onClick={() => abrir(f)} className="rounded-lg p-1.5 text-slate-400 hover:text-slate-900">
