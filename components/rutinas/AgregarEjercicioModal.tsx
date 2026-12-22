@@ -420,7 +420,7 @@ export function AgregarEjercicioModal({
               onClick={() => setGrupoFiltro(null)}
               className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                 grupoFiltro === null
-                  ? 'bg-slate-900 text-white'
+                  ? 'bg-blue-600 text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >

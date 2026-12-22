@@ -71,7 +71,7 @@ export function EjerciciosCliente({ ejercicios, grupos }: EjerciciosClienteProps
           onClick={() => setGrupoFiltro(null)}
           className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
             !grupoFiltro
-              ? 'bg-slate-900 text-white'
+              ? 'bg-blue-600 text-white'
               : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
           }`}
         >
@@ -83,7 +83,7 @@ export function EjerciciosCliente({ ejercicios, grupos }: EjerciciosClienteProps
             onClick={() => setGrupoFiltro(grupoFiltro === g.id ? null : g.id)}
             className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
               grupoFiltro === g.id
-                ? 'bg-slate-900 text-white'
+                ? 'bg-blue-600 text-white'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >

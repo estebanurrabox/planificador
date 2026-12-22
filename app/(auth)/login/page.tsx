@@ -23,7 +23,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#0a0a0f] via-[#14122e] to-[#0a0a0f] p-4">
       <div className="w-full max-w-sm">
 
         {/* Logo */}
@@ -40,7 +40,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-5">
 
             <div className="space-y-1">
-              <label htmlFor="email" className="block text-sm font-medium text-slate-200">
+              <label htmlFor="email" className="block text-sm font-medium text-slate-400">
                 Email
               </label>
               <input
@@ -55,7 +55,7 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="password" className="block text-sm font-medium text-slate-200">
+              <label htmlFor="password" className="block text-sm font-medium text-slate-400">
                 Contraseña
               </label>
               <div className="relative">
@@ -71,7 +71,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPass(v => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-400 transition-colors"
                 >
                   {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>

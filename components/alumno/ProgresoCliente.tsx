@@ -233,7 +233,7 @@ function PeriodoTabs({
           key={p}
           onClick={() => onChange(p)}
           className={`flex-1 rounded-lg py-1.5 text-xs font-semibold capitalize transition-colors ${
-            periodo === p ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+            periodo === p ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500'
           }`}
         >
           {p.charAt(0).toUpperCase() + p.slice(1)}
@@ -1219,7 +1219,7 @@ export function ProgresoCliente({
             key={id}
             onClick={() => setTab(id)}
             className={`flex-1 rounded-lg py-2 px-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-              tab === id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+              tab === id ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500'
             }`}
           >
             {label}

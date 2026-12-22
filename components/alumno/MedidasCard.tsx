@@ -138,7 +138,7 @@ export function MedidasCard({ registroHoy }: Props) {
           <button
             onClick={handleGuardar}
             disabled={isPending || !algunoCargado}
-            className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-bold text-white transition-colors hover:bg-slate-700 disabled:opacity-40"
+            className="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-40"
           >
             {isPending ? 'Guardando...' : guardado ? 'Actualizar' : 'Guardar medidas'}
           </button>

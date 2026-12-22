@@ -95,7 +95,7 @@ export function HistorialCliente({ sesiones, progresion, total }: Props) {
                 onClick={() => setTab(t)}
                 className={`flex-1 rounded-lg py-2 text-sm font-semibold capitalize transition-colors ${
                   tab === t
-                    ? 'bg-white text-slate-900 shadow-sm'
+                    ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-slate-500 hover:text-slate-700'
                 }`}
               >

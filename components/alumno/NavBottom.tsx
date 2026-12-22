@@ -26,7 +26,7 @@ export function NavBottom() {
   const estaPlaneando = pathname === '/rutina' && fechaParam !== null && fechaParam !== hoy
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-20 flex border-t border-slate-200 bg-white">
+    <nav className="fixed bottom-0 left-0 right-0 z-20 flex border-t border-slate-200 bg-black/80 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
       {TABS.map(({ href, label, icon: Icon }) => {
         let active: boolean
         if (href === '/rutina') {
@@ -40,11 +40,11 @@ export function NavBottom() {
           <Link
             key={href}
             href={href}
-            className={`flex flex-1 flex-col items-center gap-1 py-3 text-xs font-medium transition-colors ${
-              active ? 'text-blue-600' : 'text-slate-400 hover:text-slate-600'
+            className={`my-2 flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-xs font-medium transition-colors ${
+              active ? 'bg-blue-500/15 text-blue-400' : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Icon className={`h-5 w-5 ${active ? 'text-blue-600' : ''}`} />
+            <Icon className={`h-5 w-5 ${active ? 'text-blue-400' : ''}`} />
             {label}
           </Link>
         )

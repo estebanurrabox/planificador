@@ -1,26 +1,123 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* =============================================================
+   TEMA OSCURO · Planificador Pro
+   Paleta: fondo casi negro + acento violeta.
+   Estrategia: remapear los tokens de color de Tailwind (@theme)
+   para que las clases existentes (text-slate-*, bg-blue-*, etc.)
+   rindan en modo oscuro, y sobreescribir en @layer utilities las
+   pocas clases de FONDO que son de doble uso (bg-white, bg-slate-900…).
+   ============================================================= */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+@theme {
+  --color-background: #0a0a0f;
+  --color-foreground: #f4f4f6;
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  /* Escala slate → grises de modo oscuro.
+     Números bajos = fondos/bordes oscuros · altos = texto claro. */
+  --color-slate-50:  #1b1b21;
+  --color-slate-100: #232329;
+  --color-slate-200: #2c2c34;
+  --color-slate-300: #6e6e78;
+  --color-slate-400: #8a8a95;
+  --color-slate-500: #a1a1ac;
+  --color-slate-600: #b8b8c2;
+  --color-slate-700: #d0d0d8;
+  --color-slate-800: #e8e8ec;
+  --color-slate-900: #f4f4f6;
+  --color-slate-950: #fafafb;
+
+  /* Escala gray (usada en botones/inputs) — espejo de slate. */
+  --color-gray-50:  #1b1b21;
+  --color-gray-100: #232329;
+  --color-gray-200: #2c2c34;
+  --color-gray-300: #3a3a42;
+  --color-gray-400: #8a8a95;
+  --color-gray-500: #a1a1ac;
+  --color-gray-600: #b8b8c2;
+  --color-gray-700: #d0d0d8;
+  --color-gray-800: #e8e8ec;
+  --color-gray-900: #f4f4f6;
+
+  /* Escala blue → violeta (acento de marca). */
+  --color-blue-50:  #171433;
+  --color-blue-100: #201c46;
+  --color-blue-200: #2e2868;
+  --color-blue-300: #8b7cff;
+  --color-blue-400: #7a6bff;
+  --color-blue-500: #6d5efa;
+  --color-blue-600: #6d5efa;
+  --color-blue-700: #7d6eff;
+  --color-blue-800: #a99fff;
+  --color-blue-900: #c4bcff;
+
+  /* Escala indigo → mismo violeta (se usa en algunos acentos). */
+  --color-indigo-50:  #171433;
+  --color-indigo-100: #201c46;
+  --color-indigo-200: #2e2868;
+  --color-indigo-300: #8b7cff;
+  --color-indigo-400: #7a6bff;
+  --color-indigo-500: #6d5efa;
+  --color-indigo-600: #6d5efa;
+  --color-indigo-700: #7d6eff;
+  --color-indigo-800: #a99fff;
+  --color-indigo-900: #c4bcff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --background: #0a0a0f;
+  --foreground: #f4f4f6;
+  --surface: #161619;
+  --surface-2: #1d1d22;
+  color-scheme: dark;
+}
+
+html {
+  background: var(--background);
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(900px 500px at 50% -10%, rgba(109, 94, 250, 0.14), transparent 70%),
+    radial-gradient(700px 600px at 100% 100%, rgba(109, 94, 250, 0.08), transparent 70%);
+  background-attachment: fixed;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* ---- Overrides de clases de FONDO de doble uso ----
+   (van en @layer utilities para ganar por orden de fuente sin
+   romper las variantes con estado como hover:) */
+@layer utilities {
+  /* Superficie de tarjetas: bg-white → gris oscuro elevado */
+  .bg-white { background-color: var(--surface); }
+
+  /* Fondos oscuros del tema claro que el remapeo volvió claros */
+  .bg-slate-900 { background-color: #111115; }
+  .bg-slate-800 { background-color: #17171b; }
+  .bg-slate-700 { background-color: #26262d; }
+  .bg-gray-900 { background-color: #111115; }
+  .bg-gray-800 { background-color: #17171b; }
+
+  /* Negro puro para la barra/elementos ya oscuros */
+  .bg-black { background-color: #000; }
+}
+
+/* Inputs y controles nativos coherentes con el tema oscuro */
+input,
+textarea,
+select {
+  color-scheme: dark;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #6b6b75;
+}
+
+/* Scrollbar sutil */
+* {
+  scrollbar-color: #33333b transparent;
 }

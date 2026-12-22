@@ -69,7 +69,7 @@ export function AlumnosCliente({ alumnos }: AlumnosClienteProps) {
               key={f}
               onClick={() => setFiltro(f)}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
-                filtro === f ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                filtro === f ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
               }`}
             >
               {f === 'suspendidos' && suspendidosCount > 0

@@ -28,7 +28,7 @@ export default function RecuperarPage() {
 
   if (sent) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 p-4">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#0a0a0f] via-[#14122e] to-[#0a0a0f] p-4">
         <div className="text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500">
             <CheckCircle2 className="h-8 w-8 text-white" />
@@ -46,7 +46,7 @@ export default function RecuperarPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#0a0a0f] via-[#14122e] to-[#0a0a0f] p-4">
       <div className="w-full max-w-sm">
 
         <div className="mb-8 text-center">
@@ -60,7 +60,7 @@ export default function RecuperarPage() {
         <div className="rounded-2xl bg-white/10 p-6 shadow-xl ring-1 ring-white/10">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="block text-sm font-medium text-slate-200">Email</label>
+              <label className="block text-sm font-medium text-slate-400">Email</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input

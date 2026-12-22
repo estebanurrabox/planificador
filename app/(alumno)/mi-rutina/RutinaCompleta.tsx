@@ -144,7 +144,7 @@ export function RutinaCompleta({ rutina, completadosHoy, bienestarPorFecha, hoy,
                   onClick={() => handleSemana(sem)}
                   className={`shrink-0 flex flex-col items-center rounded-2xl px-4 py-2 text-sm font-semibold transition-all ${
                     semanaActiva === sem
-                      ? 'bg-slate-900 text-white shadow-md'
+                      ? 'bg-blue-600 text-white shadow-md'
                       : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-slate-300 active:scale-95'
                   }`}
                 >
@@ -177,7 +177,7 @@ export function RutinaCompleta({ rutina, completadosHoy, bienestarPorFecha, hoy,
               onClick={() => setDiaActivo(activo ? null : dia)}
               className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl py-3 px-1 min-h-[68px] transition-all active:scale-95 ${
                 activo
-                  ? 'bg-slate-900 text-white shadow-lg'
+                  ? 'bg-blue-600 text-white shadow-lg'
                   : estado === 'completado'
                   ? 'bg-emerald-50 text-emerald-700 ring-2 ring-emerald-300'
                   : estado === 'parcial'

@@ -78,7 +78,7 @@ export default function BibliotecaPage() {
         <button
           onClick={() => setFiltroGrupo(null)}
           className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-            !filtroGrupo ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            !filtroGrupo ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
           }`}
         >
           Todos

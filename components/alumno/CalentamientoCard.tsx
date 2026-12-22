@@ -56,7 +56,7 @@ export function CalentamientoCard({ calentamiento: c }: Props) {
               href={c.video_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700 transition-colors w-fit"
+              className="flex items-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors w-fit"
             >
               <PlayCircle className="h-4 w-4" />
               Ver video
