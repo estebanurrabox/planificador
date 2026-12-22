@@ -2,12 +2,13 @@
 
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { CalendarDays, TrendingUp, BookOpen } from 'lucide-react'
+import { CalendarDays, TrendingUp, BookOpen, ClipboardList } from 'lucide-react'
 
 const TABS = [
-  { href: '/rutina',    label: 'Hoy',      icon: CalendarDays },
-  { href: '/mi-rutina', label: 'Rutina',   icon: BookOpen     },
-  { href: '/progreso',  label: 'Progreso', icon: TrendingUp   },
+  { href: '/rutina',       label: 'Hoy',          icon: CalendarDays  },
+  { href: '/mi-rutina',    label: 'Rutina',       icon: BookOpen      },
+  { href: '/progreso',     label: 'Progreso',     icon: TrendingUp    },
+  { href: '/evaluaciones', label: 'Evaluaciones', icon: ClipboardList },
 ]
 
 function getHoyLocal(): string {

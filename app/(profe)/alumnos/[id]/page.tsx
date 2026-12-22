@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Mail, CalendarDays, Dumbbell, ChevronRight, TrendingUp, User, KeyRound, StickyNote, Phone, AtSign } from 'lucide-react'
+import { ArrowLeft, Mail, CalendarDays, Dumbbell, ChevronRight, TrendingUp, User, KeyRound, StickyNote, Phone, AtSign, ClipboardList } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { typed, typedList } from '@/lib/supabase/types-helper'
 import { EliminarAlumnoBtn } from '@/components/alumnos/EliminarAlumnoBtn'
@@ -169,7 +169,7 @@ export default async function AlumnoPerfilPage({ params }: Props) {
       )}
 
       {/* Navegación rápida */}
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Link
           href={`/alumnos/${id}/perfil`}
           className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 hover:ring-blue-200 hover:shadow-md transition-all group"
@@ -199,6 +199,20 @@ export default async function AlumnoPerfilPage({ params }: Props) {
             <p className="text-xs text-slate-400 mt-0.5">Historial de entrenamientos</p>
           </div>
           <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-slate-300 group-hover:text-blue-500 transition-colors" />
+        </Link>
+
+        <Link
+          href={`/alumnos/${id}/evaluaciones`}
+          className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 hover:ring-[#B9805B]/40 hover:shadow-md transition-all group"
+        >
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#B9805B]/15 text-[#B9805B] group-hover:bg-[#B9805B]/25 transition-colors">
+            <ClipboardList className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="font-semibold text-slate-900 text-sm">Evaluaciones</p>
+            <p className="text-xs text-slate-400 mt-0.5">Assessments, informes y planificaciones</p>
+          </div>
+          <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-slate-300 group-hover:text-[#B9805B] transition-colors" />
         </Link>
       </div>
 

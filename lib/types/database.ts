@@ -150,6 +150,109 @@ export interface RegistroConDetalle extends RegistroProgreso {
   rutina_ejercicio: RutinaEjercicioConDetalle
 }
 
+// ── Evaluaciones físicas (A4 Performance Assessment) ──────────────────────
+
+export type TipoArchivoEvaluacion = 'excel' | 'informe' | 'planificacion'
+
+export interface Evaluacion {
+  id: string
+  alumno_id: string
+  etiqueta: string
+  fecha: string
+  coach: string | null
+  datos: DatosEvaluacion
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface EvaluacionArchivo {
+  id: string
+  evaluacion_id: string
+  tipo: TipoArchivoEvaluacion
+  path: string
+  nombre: string
+  created_at: string
+}
+
+export type EstadoMovimiento = 'Adecuado' | 'Ajuste' | 'Limitación'
+
+export interface MovimientoPatron {
+  patron: string
+  estado: EstadoMovimiento | null
+  observaciones: string | null
+}
+
+export interface FuerzaPatron {
+  patron: string
+  ejercicio: string | null
+  pesoKg: number | null
+  repsOTiempo: string | null
+  rpe: number | null
+  observaciones: string | null
+}
+
+export interface CardioEtapa {
+  etapa: string
+  tiempo: string | null
+  velocidadKmH: number | null
+  inclinacionPct: number | null
+  fcBpm: number | null
+  rpe: number | null
+}
+
+export interface ResumenDatos {
+  etiqueta: string | null
+  nombre: string | null
+  fecha: string | null
+  coach: string | null
+  edad: number | null
+  sexo: 'M' | 'F' | null
+  objetivoTexto: string | null
+  objetivosChecks: string[]
+  actividad: string | null
+  screening: string | null
+  salud: string | null
+  medicamentos: string | null
+  lesiones: string | null
+  dolor: string | null
+  fcReposo: number | null
+  presion: string | null
+  peso: number | null
+  talla: number | null
+  imc: number | null
+  grasa: number | null
+  musculo: number | null
+  otrosBio: string | null
+  fcMax: number | null
+  rpeFinal: number | null
+  tiempoTotal: string | null
+  recInmed: number | null
+  rec1: number | null
+  rec2: number | null
+  rpeRec1: number | null
+  motivoFin: string | null
+}
+
+export interface InformeConfig {
+  prioridades: string[]
+  hojaDeRuta: {
+    base: string
+    desarrollo: string
+    consolidacion: string
+    cardio: string
+  }
+  mensajeCoach: string
+}
+
+export interface DatosEvaluacion {
+  resumen: ResumenDatos
+  movimiento: MovimientoPatron[]
+  fuerza: FuerzaPatron[]
+  cardio: CardioEtapa[]
+  informeConfig?: InformeConfig
+}
+
 // ── Tipos Database para Supabase client ───────────────────────────────────
 // Estructura que exige @supabase/supabase-js: cada tabla necesita
 // Relationships y el schema necesita Views, Enums y CompositeTypes.
