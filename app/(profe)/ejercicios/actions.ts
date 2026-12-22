@@ -55,7 +55,8 @@ export async function editarEjercicio(
   const supabase = await createClient()
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  await supabase.from('ejercicios').update({ nombre, descripcion, video_url } as any).eq('id', id)
+  const { error } = await supabase.from('ejercicios').update({ nombre, descripcion, video_url } as any).eq('id', id)
+  if (error) return { error: 'Error al guardar el ejercicio.' }
 
   // Reemplazar grupos: borrar todos y reinsertar
   await (supabase.from('ejercicio_grupos') as any).delete().eq('ejercicio_id', id)

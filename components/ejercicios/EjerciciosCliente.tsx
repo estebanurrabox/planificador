@@ -131,6 +131,7 @@ export function EjerciciosCliente({ ejercicios, grupos }: EjerciciosClienteProps
         onClose={() => setModalOpen(false)}
         grupos={grupos}
         ejercicio={editando}
+        ejercicios={ejercicios}
       />
     </>
   )

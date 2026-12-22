@@ -14,9 +14,11 @@ interface EjercicioModalProps {
   onClose: () => void
   grupos: GrupoMuscular[]
   ejercicio?: EjercicioItem | null // si viene = modo edición
+  ejercicios: EjercicioItem[] // para avisar si el video ya está en otro
 }
 
-export function EjercicioModal({ open, onClose, grupos, ejercicio }: EjercicioModalProps) {
+export function EjercicioModal({ open, onClose, grupos, ejercicio, ejercicios }: EjercicioModalProps) {
+  const [videoUrl, setVideoUrl] = useState<string | null>(null) // null = sin cambios
   const isEdit = !!ejercicio
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
@@ -27,6 +29,7 @@ export function EjercicioModal({ open, onClose, grupos, ejercicio }: EjercicioMo
     if (open) {
       setError(null)
       setSuccess(false)
+      setVideoUrl(null)
     }
   }, [open])
 
@@ -42,6 +45,11 @@ export function EjercicioModal({ open, onClose, grupos, ejercicio }: EjercicioMo
       else { setSuccess(true); setTimeout(onClose, 900) }
     })
   }
+
+  const url = (videoUrl ?? ejercicio?.video_url ?? '').trim()
+  const repetidoEn = url
+    ? ejercicios.filter((e) => e.id !== ejercicio?.id && e.video_url?.trim() === url).map((e) => e.nombre)
+    : []
 
   const title = isEdit ? 'Editar ejercicio' : 'Nuevo ejercicio'
 
@@ -93,10 +101,17 @@ export function EjercicioModal({ open, onClose, grupos, ejercicio }: EjercicioMo
             <input
               name="video_url"
               type="url"
+              autoComplete="off"
+              onChange={(e) => setVideoUrl(e.target.value)}
               defaultValue={ejercicio?.video_url ?? ''}
               placeholder="https://youtube.com/..."
               className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             />
+            {repetidoEn.length > 0 && (
+              <p className="text-xs text-amber-500">
+                Ojo: este enlace ya está en {repetidoEn.join(', ')}.
+              </p>
+            )}
           </div>
 
           {/* Grupos musculares */}
