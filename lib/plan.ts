@@ -8,7 +8,7 @@ export async function getFases(alumnoId: string): Promise<{ fases: FasePlan[]; s
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('fases_plan')
-    .select('id, nombre, tipo, fecha_inicio, semanas, objetivo, volumen, intensidad')
+    .select('id, nombre, tipo, fecha_inicio, semanas, objetivo')
     .eq('alumno_id', alumnoId)
     .order('fecha_inicio')
 

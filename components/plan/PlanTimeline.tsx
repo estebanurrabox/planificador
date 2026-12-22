@@ -3,19 +3,6 @@ import { diasEntre, fechaCorta, sumarDias } from '@/lib/fechas'
 
 const finDeFase = (f: FasePlan) => sumarDias(f.fecha_inicio, f.semanas * 7 - 1)
 
-function Nivel({ label, valor }: { label: string; valor: number }) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className="w-20 text-xs text-slate-500">{label}</span>
-      <div className="flex gap-1" role="img" aria-label={`${label} ${valor} de 5`}>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <span key={n} className={`h-2 w-4 rounded-sm ${n <= valor ? 'bg-blue-500' : 'bg-slate-100'}`} />
-        ))}
-      </div>
-    </div>
-  )
-}
-
 interface Props {
   fases: FasePlan[]
   hoy: string
@@ -74,10 +61,6 @@ export function PlanTimeline({ fases, hoy, acciones }: Props) {
                     {TIPOS_FASE[f.tipo].label} · {fechaCorta(f.fecha_inicio)} – {fechaCorta(finDeFase(f))} · {f.semanas} {f.semanas === 1 ? 'semana' : 'semanas'}
                   </p>
                   {f.objetivo && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{f.objetivo}</p>}
-                  <div className="mt-2 space-y-1">
-                    <Nivel label="Volumen" valor={f.volumen} />
-                    <Nivel label="Intensidad" valor={f.intensidad} />
-                  </div>
                 </div>
                 {acciones?.(f)}
               </div>

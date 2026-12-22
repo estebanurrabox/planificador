@@ -3,6 +3,8 @@ import { notFound, redirect } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { requireProfe } from '@/lib/auth/require-profe'
 import { getFases } from '@/lib/plan'
+import { getCargas } from '@/lib/cargas'
+import { CargasSemanales } from '@/components/plan/CargasSemanales'
 import { getHoyChile } from '@/lib/utils'
 import { PlanEditor } from './PlanEditor'
 
@@ -15,7 +17,7 @@ export default async function PlanAlumnoPage({ params }: { params: Promise<{ id:
   const alumno = data as { nombre: string; apellido: string | null } | null
   if (!alumno) notFound()
 
-  const { fases, sinMigrar } = await getFases(id)
+  const [{ fases, sinMigrar }, cargas] = await Promise.all([getFases(id), getCargas(id)])
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 md:p-8">
@@ -33,6 +35,14 @@ export default async function PlanAlumnoPage({ params }: { params: Promise<{ id:
       ) : (
         <PlanEditor alumnoId={id} fases={fases} hoy={getHoyChile()} />
       )}
+
+      <div className="mt-8">
+        {cargas ? (
+          <CargasSemanales cargas={cargas} fases={fases} />
+        ) : (
+          <p className="text-sm text-slate-500">Las cargas por semana aparecen cuando el alumno tiene una rutina activa.</p>
+        )}
+      </div>
     </div>
   )
 }

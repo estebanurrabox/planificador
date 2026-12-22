@@ -1,6 +1,6 @@
 /** Lo que el profe deja ver a cada alumno. Sin fila guardada, se ve todo. */
 export const OPCIONES_VISIBILIDAD = [
-  { clave: 'ver_plan', titulo: 'Plan macro', detalle: 'Las fases y objetivos a largo plazo.' },
+  { clave: 'ver_plan', titulo: 'Plan macro', detalle: 'Las cargas por semana, las fases y los objetivos.' },
   { clave: 'ver_semanas_futuras', titulo: 'Semanas futuras', detalle: 'Mirar semanas de la rutina que todavía no llegan.' },
   { clave: 'ver_pesos', titulo: 'Peso objetivo', detalle: 'Los kilos que indicas en cada ejercicio.' },
   { clave: 'ver_rpe', titulo: 'RPE objetivo', detalle: 'El esfuerzo que indicas en cada ejercicio.' },

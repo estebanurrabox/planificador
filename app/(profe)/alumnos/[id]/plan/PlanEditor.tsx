@@ -96,14 +96,6 @@ export function PlanEditor({ alumnoId, fases, hoy }: { alumnoId: string; fases: 
               Semanas
               <input type="number" name="semanas" required min={1} max={52} defaultValue={fase?.semanas ?? 4} className={INPUT} />
             </label>
-            <label className="block text-xs text-slate-500">
-              Volumen (1 a 5)
-              <input type="number" name="volumen" required min={1} max={5} defaultValue={fase?.volumen ?? 3} className={INPUT} />
-            </label>
-            <label className="block text-xs text-slate-500">
-              Intensidad (1 a 5)
-              <input type="number" name="intensidad" required min={1} max={5} defaultValue={fase?.intensidad ?? 3} className={INPUT} />
-            </label>
           </div>
           <label className="block text-xs text-slate-500">
             Objetivo

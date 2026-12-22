@@ -27,14 +27,11 @@ export async function guardarFase(alumnoId: string, faseId: string | null, formD
   const tipo = texto('tipo')
   const fechaInicio = texto('fecha_inicio')
   const semanas = entero('semanas', 1, 52)
-  const volumen = entero('volumen', 1, 5)
-  const intensidad = entero('intensidad', 1, 5)
 
   if (!nombre || nombre.length > 80) return { error: 'Escribe un nombre de hasta 80 caracteres.' }
   if (!Object.hasOwn(TIPOS_FASE, tipo)) return { error: 'Tipo de fase no válido.' }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fechaInicio)) return { error: 'Elige la fecha de inicio.' }
   if (semanas === null) return { error: 'La duración va de 1 a 52 semanas.' }
-  if (volumen === null || intensidad === null) return { error: 'Volumen e intensidad van de 1 a 5.' }
 
   // Dos fases no pueden compartir días.
   const fin = sumarDias(fechaInicio, semanas * 7 - 1)
@@ -55,8 +52,6 @@ export async function guardarFase(alumnoId: string, faseId: string | null, formD
     tipo,
     fecha_inicio: fechaInicio,
     semanas,
-    volumen,
-    intensidad,
     objetivo: texto('objetivo').slice(0, 500) || null,
   }
 

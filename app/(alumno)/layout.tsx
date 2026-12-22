@@ -1,5 +1,6 @@
 import { getVisibilidad } from '@/lib/visibilidad'
 import { getFases } from '@/lib/plan'
+import { getCargas } from '@/lib/cargas'
 import { redirect } from 'next/navigation'
 import { Dumbbell, LogOut, KeyRound, UserCircle } from 'lucide-react'
 import Link from 'next/link'
@@ -45,9 +46,11 @@ export default async function AlumnoLayout({
   const unreadCount = notifs.filter((n) => !n.leida).length
 
   const visibilidad = await getVisibilidad(user.id)
-  const { fases } = visibilidad.ver_plan ? await getFases(user.id) : { fases: [] }
+  // La pestaña Plan aparece si hay algo que mostrar: rutina activa o fases.
+  const hayPlan = visibilidad.ver_plan &&
+    ((await getCargas(user.id, visibilidad)) !== null || (await getFases(user.id)).fases.length > 0)
   const ocultas = [
-    ...(fases.length === 0 ? ['/plan'] : []),
+    ...(hayPlan ? [] : ['/plan']),
     ...(visibilidad.ver_progreso ? [] : ['/progreso']),
     ...(visibilidad.ver_evaluaciones ? [] : ['/evaluaciones']),
   ]

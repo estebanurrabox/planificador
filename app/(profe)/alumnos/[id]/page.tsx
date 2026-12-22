@@ -228,7 +228,7 @@ export default async function AlumnoPerfilPage({ params }: Props) {
           </div>
           <div className="min-w-0">
             <p className="font-semibold text-slate-900 text-sm">Plan macro</p>
-            <p className="text-xs text-slate-400 mt-0.5">Fases y objetivos por semanas</p>
+            <p className="text-xs text-slate-400 mt-0.5">Cargas, fases y objetivos</p>
           </div>
           <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-slate-300 group-hover:text-blue-500 transition-colors" />
         </Link>

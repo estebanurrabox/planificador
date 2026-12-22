@@ -16,6 +16,4 @@ export interface FasePlan {
   fecha_inicio: string
   semanas: number
   objetivo: string | null
-  volumen: number
-  intensidad: number
 }
