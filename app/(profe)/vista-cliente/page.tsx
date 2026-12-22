@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { OPCIONES_VISIBILIDAD } from '@/lib/visibilidad-opciones'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getHoyChile, DIAS_LABELS } from '@/lib/utils'
@@ -33,7 +35,7 @@ export default async function VistaClientePage({ searchParams }: PageProps) {
 
   const hoy = getHoyChile()
   const fecha = fechaParam && /^\d{4}-\d{2}-\d{2}$/.test(fechaParam) ? fechaParam : hoy
-  const dia = cliente ? await getDatosDia(cliente.id, fecha) : null
+  const dia = cliente ? await getDatosDia(cliente.id, fecha, undefined, undefined, true) : null
   const total = dia?.ejerciciosHoy.length ?? 0
   const hechos = dia?.hechos ?? 0
 
@@ -45,6 +47,18 @@ export default async function VistaClientePage({ searchParams }: PageProps) {
       {cliente && dia && (
         <AlumnoObjetivoProvider key={`${cliente.id}-${fecha}`} alumnoId={cliente.id}>
           <DateNav fecha={fecha} basePath={`/vista-cliente?alumno=${cliente.id}`} />
+
+          {(() => {
+            const ocultas = OPCIONES_VISIBILIDAD.filter((o) => dia.visibilidad && !dia.visibilidad[o.clave])
+            if (ocultas.length === 0) return null
+            return (
+              <p className="rounded-xl bg-white px-4 py-3 text-xs text-slate-500 ring-1 ring-slate-100">
+                Oculto para {cliente.nombre}: {ocultas.map((o) => o.titulo.toLowerCase()).join(', ')}.{' '}
+                <Link href={`/alumnos/${cliente.id}`} className="font-semibold text-blue-500">Cambiar</Link>
+                {dia.semanaNoDisponible && ' · Esta semana todavía no la puede ver.'}
+              </p>
+            )
+          })()}
 
           {!dia.rutina ? (
             <p className="rounded-2xl bg-white px-6 py-10 text-center text-sm text-slate-500 ring-1 ring-slate-100">

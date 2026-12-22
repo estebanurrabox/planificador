@@ -1,3 +1,4 @@
+import { getVisibilidad } from '@/lib/visibilidad'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, FileText, FileType2 } from 'lucide-react'
@@ -16,6 +17,7 @@ export default async function EvaluacionAlumnoDetallePage({ params }: Props) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  if (!(await getVisibilidad(user.id)).ver_evaluaciones) redirect('/rutina')
 
   const { data: evaluacion } = typed<Pick<Evaluacion, 'id' | 'etiqueta' | 'fecha' | 'coach'>>(
     await supabase.from('evaluaciones').select('id, etiqueta, fecha, coach').eq('id', evaluacionId).eq('alumno_id', user.id).single()

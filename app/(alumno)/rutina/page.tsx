@@ -50,7 +50,7 @@ export default async function RutinaHoyPage({ searchParams }: PageProps) {
   const esFuturo = fecha > hoyStr
 
   const [
-    { rutina, fechaInicio, diaHoyNombre, semanaNumero, esDescanso, ejerciciosHoy, semana, hechos, bienestarHoy, calentamientoHoy, diaDelFecha },
+    { rutina, fechaInicio, diaHoyNombre, semanaNumero, esDescanso, ejerciciosHoy, semana, hechos, bienestarHoy, calentamientoHoy, diaDelFecha, semanaNoDisponible },
     rachaInfo,
   ] = await Promise.all([
     getDatosDia(profile.id, fecha, semanaOverride, diaOverride),
@@ -88,6 +88,17 @@ export default async function RutinaHoyPage({ searchParams }: PageProps) {
           <span className="font-semibold text-slate-700">{fechaFormateada}</span>.
         </p>
         <p className="mt-1 text-xs text-slate-400">¡Preparate, que se viene!</p>
+      </div>
+    )
+  }
+
+  if (semanaNoDisponible) {
+    return (
+      <div className="flex flex-col items-center px-6 py-20 text-center">
+        <CalendarDays className="mb-4 h-12 w-12 text-slate-300" />
+        <h2 className="text-xl font-bold text-slate-800">Esta semana todavía no está disponible</h2>
+        <p className="mt-2 text-sm text-slate-500">Tu profe la mostrará cuando llegue.</p>
+        <Link href="/rutina" className="mt-4 text-sm font-semibold text-blue-600">Volver a hoy</Link>
       </div>
     )
   }

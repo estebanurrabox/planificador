@@ -1,3 +1,4 @@
+import { getVisibilidad } from '@/lib/visibilidad'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { typed } from '@/lib/supabase/types-helper'
@@ -42,7 +43,7 @@ export interface ProgresionEjercicio {
 
 // ── Fetch ─────────────────────────────────────────────────────────────────
 
-async function getHistorial(alumnoId: string) {
+async function getHistorial(alumnoId: string, verPesos: boolean) {
   const supabase = await createClient()
 
   const { data: rawRegistros } = await supabase
@@ -78,7 +79,7 @@ async function getHistorial(alumnoId: string) {
     grupos: (r.rutina_ejercicio?.ejercicio?.grupos ?? []).map(
       (g: any) => g.grupo as GrupoMuscular
     ),
-    pesoObjetivo: r.rutina_ejercicio?.peso_objetivo ?? null,
+    pesoObjetivo: verPesos ? (r.rutina_ejercicio?.peso_objetivo ?? null) : null,
     seriesObjetivo: r.rutina_ejercicio?.series ?? 0,
     repsObjetivo: r.rutina_ejercicio?.repeticiones ?? '',
   }))
@@ -133,7 +134,9 @@ export default async function HistorialPage() {
   )
   if (!profile) redirect('/login')
 
-  const { sesiones, progresion, total } = await getHistorial(profile.id)
+  const visibilidad = await getVisibilidad(profile.id)
+  if (!visibilidad.ver_progreso) redirect('/rutina')
+  const { sesiones, progresion, total } = await getHistorial(profile.id, visibilidad.ver_pesos)
 
   return (
     <HistorialCliente sesiones={sesiones} progresion={progresion} total={total} />

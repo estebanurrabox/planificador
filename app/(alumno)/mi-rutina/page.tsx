@@ -3,6 +3,7 @@ import { Dumbbell, PauseCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getHoyChile, getSemanaActualPorFecha } from '@/lib/utils'
 import { RutinaCompleta } from './RutinaCompleta'
+import { getVisibilidad } from '@/lib/visibilidad'
 
 function addDays(dateStr: string, days: number): string {
   const [y, m, d] = dateStr.split('-').map(Number)
@@ -95,9 +96,29 @@ export default async function MiRutinaPage() {
     ? getSemanaActualPorFecha(rutina.fecha_inicio, hoy, maxSemana)
     : 1
 
+  // Lo que el profe ocultó no llega al navegador.
+  const visibilidad = await getVisibilidad(user.id)
+  const inicio = (rutina.fecha_inicio as string | null) ?? null
+  const semanaTope = visibilidad.ver_semanas_futuras || !inicio
+    ? Infinity
+    : inicio > hoy ? 0 : semanaDetectada
+  const rutinaVisible = {
+    ...rutina,
+    dias: (rutina.dias ?? [])
+      .filter((d: any) => (d.semana_numero ?? 1) <= semanaTope)
+      .map((d: any) => ({
+        ...d,
+        ejercicios: (d.ejercicios ?? []).map((e: any) => ({
+          ...e,
+          peso_objetivo: visibilidad.ver_pesos ? e.peso_objetivo : null,
+          notas: visibilidad.ver_notas ? e.notas : null,
+        })),
+      })),
+  }
+
   return (
     <RutinaCompleta
-      rutina={rutina}
+      rutina={rutinaVisible}
       completadosHoy={completadosHoy}
       bienestarPorFecha={bienestarPorFecha}
       hoy={hoy}

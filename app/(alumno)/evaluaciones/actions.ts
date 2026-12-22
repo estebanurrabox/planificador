@@ -1,5 +1,6 @@
 'use server'
 
+import { getVisibilidad } from '@/lib/visibilidad'
 import { createClient } from '@/lib/supabase/server'
 import { urlFirmadaArchivo } from '@/lib/evaluaciones/storage'
 import { typed } from '@/lib/supabase/types-helper'
@@ -9,6 +10,7 @@ export async function obtenerUrlDescargaAlumno(archivoId: string): Promise<{ url
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'No autenticado.' }
+  if (!(await getVisibilidad(user.id)).ver_evaluaciones) return { error: 'Archivo no disponible.' }
 
   // RLS garantiza que solo pueda leer archivos de sus propias evaluaciones.
   const { data: archivo } = typed<Pick<EvaluacionArchivo, 'path' | 'tipo'>>(

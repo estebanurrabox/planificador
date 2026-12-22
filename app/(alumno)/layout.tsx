@@ -1,3 +1,5 @@
+import { getVisibilidad } from '@/lib/visibilidad'
+import { getFases } from '@/lib/plan'
 import { redirect } from 'next/navigation'
 import { Dumbbell, LogOut, KeyRound, UserCircle } from 'lucide-react'
 import Link from 'next/link'
@@ -41,6 +43,14 @@ export default async function AlumnoLayout({
 
   const notifs: Notif[] = notifData ?? []
   const unreadCount = notifs.filter((n) => !n.leida).length
+
+  const visibilidad = await getVisibilidad(user.id)
+  const { fases } = visibilidad.ver_plan ? await getFases(user.id) : { fases: [] }
+  const ocultas = [
+    ...(fases.length === 0 ? ['/plan'] : []),
+    ...(visibilidad.ver_progreso ? [] : ['/progreso']),
+    ...(visibilidad.ver_evaluaciones ? [] : ['/evaluaciones']),
+  ]
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
@@ -101,7 +111,7 @@ export default async function AlumnoLayout({
       </main>
 
       {/* Nav inferior */}
-      <NavBottom />
+      <NavBottom ocultas={ocultas} />
 
       {/* Temporizador flotante de descanso */}
       <TimerFAB />

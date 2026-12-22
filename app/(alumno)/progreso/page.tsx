@@ -1,3 +1,4 @@
+import { getVisibilidad } from '@/lib/visibilidad'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { typed } from '@/lib/supabase/types-helper'
@@ -447,6 +448,7 @@ export default async function ProgresoPage() {
   if (!profile) redirect('/login')
 
   const hoy = getHoyChile()
+  if (!(await getVisibilidad(profile.id)).ver_progreso) redirect('/rutina')
   const { estadisticas, historial, bienestar, pesos, medidas, rpeHoy, ejercicios, totalRegistros } = await getDatos(profile.id, hoy)
 
   // Peso de hoy (null = no registrado aún, undefined = no se muestra el card)

@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
-import { DIAS_SEMANA, getSemanaActualPorFecha } from '@/lib/utils'
+import { DIAS_SEMANA, getHoyChile, getSemanaActualPorFecha } from '@/lib/utils'
+import { getVisibilidad } from '@/lib/visibilidad'
+import { lunesDe, sumarDias } from '@/lib/fechas'
 import type { GrupoMuscular, DiaSemana } from '@/lib/types/database'
 import type { EjercicioHoyData } from '@/components/alumno/EjercicioHoyCard'
 
@@ -88,7 +90,9 @@ export async function getDatosDia(
   alumnoId: string,
   fecha: string,
   semanaOverride?: number,
-  diaOverride?: DiaSemana
+  diaOverride?: DiaSemana,
+  /** El profe puede mirar semanas que el alumno todavía no ve. */
+  permitirFuturo = false
 ) {
   const supabase = await createClient()
   const diaDelFecha = getDiaFromFecha(fecha)
@@ -133,6 +137,22 @@ export async function getDatosDia(
       diaHoy = matchingDias.find((d: any) => d.semana_numero === semanaActiva) ?? matchingDias[0]
     }
   }
+
+  // Lo que el profe ocultó se quita aquí, en el servidor.
+  const visibilidad = await getVisibilidad(alumnoId)
+
+  let semanaNoDisponible = false
+  if (!visibilidad.ver_semanas_futuras) {
+    const hoy = getHoyChile()
+    const inicio = rawRutina.fecha_inicio as string | null
+    if (inicio) {
+      const actual = getSemanaActualPorFecha(inicio, hoy)
+      semanaNoDisponible = (semanaOverride ?? getSemanaActualPorFecha(inicio, fecha)) > actual
+    } else {
+      semanaNoDisponible = fecha > sumarDias(lunesDe(hoy), 6)
+    }
+  }
+  if (semanaNoDisponible && !permitirFuturo) diaHoy = null
 
   const esDescanso = diaHoy?.es_descanso ?? false
   const rutinaEjerciciosIds: string[] = diaHoy && !esDescanso
@@ -192,11 +212,11 @@ export async function getDatosDia(
       video_url: re.ejercicio?.video_url ?? null,
       series: re.series,
       repeticiones: re.repeticiones,
-      peso_objetivo: re.peso_objetivo,
+      peso_objetivo: visibilidad.ver_pesos ? re.peso_objetivo : null,
       descanso_segundos: re.descanso_segundos,
       duracion_segundos: re.duracion_segundos ?? null,
-      notas: re.notas,
-      rpe_objetivo: re.rpe_objetivo ?? null,
+      notas: visibilidad.ver_notas ? re.notas : null,
+      rpe_objetivo: visibilidad.ver_rpe ? (re.rpe_objetivo ?? null) : null,
       modalidad: re.modalidad ?? 'normal',
       agrupacion: re.agrupacion ?? null,
       tipo_cardio: re.tipo_cardio ?? null,
@@ -243,5 +263,7 @@ export async function getDatosDia(
     bienestarHoy: bienestarRaw ?? null,
     calentamientoHoy,
     diaDelFecha,
+    visibilidad,
+    semanaNoDisponible,
   }
 }

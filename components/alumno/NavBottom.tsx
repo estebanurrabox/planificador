@@ -2,11 +2,12 @@
 
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { CalendarDays, TrendingUp, BookOpen, ClipboardList } from 'lucide-react'
+import { CalendarDays, TrendingUp, BookOpen, ClipboardList, Map } from 'lucide-react'
 
 const TABS = [
   { href: '/rutina',       label: 'Hoy',          icon: CalendarDays  },
   { href: '/mi-rutina',    label: 'Rutina',       icon: BookOpen      },
+  { href: '/plan',         label: 'Plan',         icon: Map           },
   { href: '/progreso',     label: 'Progreso',     icon: TrendingUp    },
   { href: '/evaluaciones', label: 'Evaluaciones', icon: ClipboardList },
 ]
@@ -16,7 +17,8 @@ function getHoyLocal(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-export function NavBottom() {
+/** `ocultas`: rutas que este alumno no ve. */
+export function NavBottom({ ocultas = [] }: { ocultas?: string[] }) {
   const pathname = usePathname()
   const params = useSearchParams()
   const fechaParam = params.get('fecha')
@@ -27,7 +29,7 @@ export function NavBottom() {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-20 flex border-t border-slate-200 bg-black/80 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
-      {TABS.map(({ href, label, icon: Icon }) => {
+      {TABS.filter((t) => !ocultas.includes(t.href)).map(({ href, label, icon: Icon }) => {
         let active: boolean
         if (href === '/rutina') {
           active = pathname === '/rutina' && !estaPlaneando
