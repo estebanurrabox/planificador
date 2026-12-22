@@ -26,7 +26,10 @@ export function PlanEditor({ alumnoId, fases, hoy }: { alumnoId: string; fases: 
     setEdicion(valor)
   }
 
-  function enviar(formData: FormData) {
+  function enviar(e: React.FormEvent<HTMLFormElement>) {
+    // Con `action`, React vacía el formulario aunque el guardado falle.
+    e.preventDefault()
+    const formData = new FormData(e.currentTarget)
     startTransition(async () => {
       const res = await guardarFase(alumnoId, fase?.id ?? null, formData)
       if (res.error) setError(res.error)
@@ -71,7 +74,7 @@ export function PlanEditor({ alumnoId, fases, hoy }: { alumnoId: string; fases: 
       />
 
       <Modal open={edicion !== null} onClose={() => setEdicion(null)} title={fase ? 'Editar fase' : 'Nueva fase'} className="max-h-[90vh] overflow-y-auto">
-        <form action={enviar} className="space-y-3">
+        <form onSubmit={enviar} className="space-y-3">
           <label className="block text-xs text-slate-500">
             Nombre
             <input name="nombre" required maxLength={80} defaultValue={fase?.nombre ?? ''} placeholder="Base general" className={INPUT} />
