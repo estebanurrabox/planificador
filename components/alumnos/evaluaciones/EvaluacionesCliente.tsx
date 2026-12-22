@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ChevronRight, Plus, FileSpreadsheet } from 'lucide-react'
 import { NuevaEvaluacionModal } from './NuevaEvaluacionModal'
+import { formatearFechaEvaluacion } from '@/lib/evaluaciones/fecha'
 import type { Evaluacion } from '@/lib/types/database'
 
 interface Props {
@@ -52,7 +53,7 @@ export function EvaluacionesCliente({ alumnoId, evaluaciones }: Props) {
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-slate-900 truncate">{ev.etiqueta}</p>
                   <p className="mt-0.5 text-xs text-slate-400">
-                    {new Date(ev.fecha).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })}
+                    {formatearFechaEvaluacion(ev.fecha)}
                     {ev.coach ? ` · ${ev.coach}` : ''}
                   </p>
                 </div>

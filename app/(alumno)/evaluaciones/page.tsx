@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ChevronRight, ClipboardList, FileText } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { typedList } from '@/lib/supabase/types-helper'
+import { formatearFechaEvaluacion } from '@/lib/evaluaciones/fecha'
 import type { Evaluacion } from '@/lib/types/database'
 
 export default async function EvaluacionesAlumnoPage() {
@@ -46,7 +47,7 @@ export default async function EvaluacionesAlumnoPage() {
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-slate-900 truncate">{ev.etiqueta}</p>
                   <p className="mt-0.5 text-xs text-slate-400">
-                    {new Date(ev.fecha).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })}
+                    {formatearFechaEvaluacion(ev.fecha)}
                     {ev.coach ? ` · ${ev.coach}` : ''}
                   </p>
                 </div>

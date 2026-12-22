@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { typed, typedList } from '@/lib/supabase/types-helper'
 import type { DatosEvaluacion, Evaluacion, EvaluacionArchivo, Profile } from '@/lib/types/database'
 import { sugerirHojaDeRuta, sugerirMensajeCoach, sugerirPrioridades } from '@/lib/evaluaciones/calculos'
+import { formatearFechaEvaluacion } from '@/lib/evaluaciones/fecha'
 import { EliminarEvaluacionBtn } from '@/components/alumnos/evaluaciones/EliminarEvaluacionBtn'
 import { ArchivosSeccion } from '@/components/alumnos/evaluaciones/ArchivosSeccion'
 import { ImportarExcelBtn } from '@/components/alumnos/evaluaciones/ImportarExcelBtn'
@@ -86,7 +87,7 @@ export default async function EvaluacionDetallePage({ params }: Props) {
         <div>
           <h1 className="text-xl font-bold text-slate-900">{evaluacion.etiqueta}</h1>
           <p className="mt-1 text-sm text-slate-500">
-            {new Date(evaluacion.fecha).toLocaleDateString('es-AR', { day: '2-digit', month: 'long', year: 'numeric' })}
+            {formatearFechaEvaluacion(evaluacion.fecha, { day: '2-digit', month: 'long', year: 'numeric' })}
             {evaluacion.coach ? ` · Coach: ${evaluacion.coach}` : ''}
           </p>
         </div>
