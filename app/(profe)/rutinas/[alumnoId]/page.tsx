@@ -4,6 +4,7 @@ import { ArrowLeft, PauseCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { typed, typedList } from '@/lib/supabase/types-helper'
 import { RutinaBuilder } from '@/components/rutinas/RutinaBuilder'
+import { ModoClienteTabs } from '@/components/profe/ModoClienteTabs'
 import { SuspenderAlumnoBtn } from '@/components/alumnos/SuspenderAlumnoBtn'
 import type { Profile, GrupoMuscular, DiaSemana } from '@/lib/types/database'
 import type { EjercicioItem } from '@/app/(profe)/ejercicios/page'
@@ -288,6 +289,10 @@ export default async function RutinaBuilderPage({ params }: Props) {
         <span className="text-sm font-medium text-slate-900">
           {rutinaData ? rutinaData.nombre : 'Nueva rutina'}
         </span>
+      </div>
+
+      <div className="px-4 pt-3">
+        <ModoClienteTabs alumnoId={alumnoId} activo="editar" />
       </div>
 
       {/* Builder */}

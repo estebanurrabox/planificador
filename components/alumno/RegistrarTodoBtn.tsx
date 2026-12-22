@@ -1,5 +1,6 @@
 'use client'
 
+import { useAlumnoObjetivo } from './AlumnoObjetivo'
 import { useState, useTransition } from 'react'
 import { CheckCircle2, Loader2 } from 'lucide-react'
 import { offlineWrite } from '@/lib/offline-write'
@@ -17,6 +18,7 @@ interface RegistrarTodoBtnProps {
 }
 
 export function RegistrarTodoBtn({ ejercicios, fecha }: RegistrarTodoBtnProps) {
+  const alumnoId = useAlumnoObjetivo()
   const [isPending, startTransition] = useTransition()
   const [mensaje, setMensaje] = useState<string | null>(null)
 
@@ -35,6 +37,7 @@ export function RegistrarTodoBtn({ ejercicios, fecha }: RegistrarTodoBtnProps) {
           repeticiones: e.repeticiones,
         })),
         fecha,
+        alumnoId,
       })
       if (!result.ok) {
         setMensaje(result.error ?? 'Error al guardar')

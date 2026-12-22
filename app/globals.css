@@ -2,7 +2,7 @@
 
 /* =============================================================
    TEMA OSCURO · Planificador Pro
-   Paleta: fondo casi negro + acento violeta.
+   Paleta: fondo casi negro + acento cobre (marca A4).
    Estrategia: remapear los tokens de color de Tailwind (@theme)
    para que las clases existentes (text-slate-*, bg-blue-*, etc.)
    rindan en modo oscuro, y sobreescribir en @layer utilities las
@@ -10,66 +10,66 @@
    ============================================================= */
 
 @theme {
-  --color-background: #0a0a0f;
-  --color-foreground: #f4f4f6;
+  --color-background: #141311;
+  --color-foreground: #f4f0ea;
   --font-sans: var(--font-geist-sans);
 
   /* Escala slate → grises de modo oscuro.
      Números bajos = fondos/bordes oscuros · altos = texto claro. */
-  --color-slate-50:  #1b1b21;
-  --color-slate-100: #232329;
-  --color-slate-200: #2c2c34;
-  --color-slate-300: #6e6e78;
-  --color-slate-400: #8a8a95;
-  --color-slate-500: #a1a1ac;
-  --color-slate-600: #b8b8c2;
-  --color-slate-700: #d0d0d8;
-  --color-slate-800: #e8e8ec;
-  --color-slate-900: #f4f4f6;
-  --color-slate-950: #fafafb;
+  --color-slate-50:  #2a2824;
+  --color-slate-100: #33302b;
+  --color-slate-200: #3d3a34;
+  --color-slate-300: #77726a;
+  --color-slate-400: #99938a;
+  --color-slate-500: #ada79d;
+  --color-slate-600: #c3bcb1;
+  --color-slate-700: #d8d1c6;
+  --color-slate-800: #e9e3d9;
+  --color-slate-900: #f4f0ea;
+  --color-slate-950: #faf8f4;
 
   /* Escala gray (usada en botones/inputs) — espejo de slate. */
-  --color-gray-50:  #1b1b21;
-  --color-gray-100: #232329;
-  --color-gray-200: #2c2c34;
-  --color-gray-300: #3a3a42;
-  --color-gray-400: #8a8a95;
-  --color-gray-500: #a1a1ac;
-  --color-gray-600: #b8b8c2;
-  --color-gray-700: #d0d0d8;
-  --color-gray-800: #e8e8ec;
-  --color-gray-900: #f4f4f6;
+  --color-gray-50:  #2a2824;
+  --color-gray-100: #33302b;
+  --color-gray-200: #3d3a34;
+  --color-gray-300: #4a463f;
+  --color-gray-400: #99938a;
+  --color-gray-500: #ada79d;
+  --color-gray-600: #c3bcb1;
+  --color-gray-700: #d8d1c6;
+  --color-gray-800: #e9e3d9;
+  --color-gray-900: #f4f0ea;
 
-  /* Escala blue → violeta (acento de marca). */
-  --color-blue-50:  #171433;
-  --color-blue-100: #201c46;
-  --color-blue-200: #2e2868;
-  --color-blue-300: #8b7cff;
-  --color-blue-400: #7a6bff;
-  --color-blue-500: #6d5efa;
-  --color-blue-600: #6d5efa;
-  --color-blue-700: #7d6eff;
-  --color-blue-800: #a99fff;
-  --color-blue-900: #c4bcff;
+  /* Escala blue → cobre (acento de marca). */
+  --color-blue-50:  #2e241b;
+  --color-blue-100: #3b2d21;
+  --color-blue-200: #56402e;
+  --color-blue-300: #d4a888;
+  --color-blue-400: #c99572;
+  --color-blue-500: #b9805b;
+  --color-blue-600: #a8714d;
+  --color-blue-700: #c18c68;
+  --color-blue-800: #e3c3a8;
+  --color-blue-900: #efdccb;
 
-  /* Escala indigo → mismo violeta (se usa en algunos acentos). */
-  --color-indigo-50:  #171433;
-  --color-indigo-100: #201c46;
-  --color-indigo-200: #2e2868;
-  --color-indigo-300: #8b7cff;
-  --color-indigo-400: #7a6bff;
-  --color-indigo-500: #6d5efa;
-  --color-indigo-600: #6d5efa;
-  --color-indigo-700: #7d6eff;
-  --color-indigo-800: #a99fff;
-  --color-indigo-900: #c4bcff;
+  /* Escala indigo → mismo cobre (se usa en algunos acentos). */
+  --color-indigo-50:  #2e241b;
+  --color-indigo-100: #3b2d21;
+  --color-indigo-200: #56402e;
+  --color-indigo-300: #d4a888;
+  --color-indigo-400: #c99572;
+  --color-indigo-500: #b9805b;
+  --color-indigo-600: #a8714d;
+  --color-indigo-700: #c18c68;
+  --color-indigo-800: #e3c3a8;
+  --color-indigo-900: #efdccb;
 }
 
 :root {
-  --background: #0a0a0f;
-  --foreground: #f4f4f6;
-  --surface: #161619;
-  --surface-2: #1d1d22;
+  --background: #141311;
+  --foreground: #f4f0ea;
+  --surface: #211f1c;
+  --surface-2: #2a2824;
   color-scheme: dark;
 }
 
@@ -81,8 +81,8 @@ body {
   color: var(--foreground);
   background-color: var(--background);
   background-image:
-    radial-gradient(900px 500px at 50% -10%, rgba(109, 94, 250, 0.14), transparent 70%),
-    radial-gradient(700px 600px at 100% 100%, rgba(109, 94, 250, 0.08), transparent 70%);
+    radial-gradient(900px 500px at 50% -10%, rgba(185, 128, 91, 0.14), transparent 70%),
+    radial-gradient(700px 600px at 100% 100%, rgba(185, 128, 91, 0.08), transparent 70%);
   background-attachment: fixed;
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
@@ -95,11 +95,11 @@ body {
   .bg-white { background-color: var(--surface); }
 
   /* Fondos oscuros del tema claro que el remapeo volvió claros */
-  .bg-slate-900 { background-color: #111115; }
-  .bg-slate-800 { background-color: #17171b; }
-  .bg-slate-700 { background-color: #26262d; }
-  .bg-gray-900 { background-color: #111115; }
-  .bg-gray-800 { background-color: #17171b; }
+  .bg-slate-900 { background-color: #1c1a17; }
+  .bg-slate-800 { background-color: #24221e; }
+  .bg-slate-700 { background-color: #35322c; }
+  .bg-gray-900 { background-color: #1c1a17; }
+  .bg-gray-800 { background-color: #24221e; }
 
   /* Negro puro para la barra/elementos ya oscuros */
   .bg-black { background-color: #000; }
@@ -114,10 +114,10 @@ select {
 
 input::placeholder,
 textarea::placeholder {
-  color: #6b6b75;
+  color: #7d776e;
 }
 
 /* Scrollbar sutil */
 * {
-  scrollbar-color: #33333b transparent;
+  scrollbar-color: #453f37 transparent;
 }

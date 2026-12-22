@@ -1,5 +1,6 @@
 'use client'
 
+import { useAlumnoObjetivo } from './AlumnoObjetivo'
 import { useState, useTransition } from 'react'
 import { Moon } from 'lucide-react'
 import { offlineWrite } from '@/lib/offline-write'
@@ -23,6 +24,7 @@ function labelFecha(fecha?: string, hoy?: string): string {
 }
 
 export function BienestarCard({ registroHoy, fecha, hoy }: Props) {
+  const alumnoId = useAlumnoObjetivo()
   const [guardado, setGuardado] = useState(!!registroHoy)
   const [descanso, setDescanso] = useState<number | ''>(registroHoy?.descanso ?? '')
   const [notas, setNotas] = useState(registroHoy?.notas ?? '')
@@ -37,6 +39,7 @@ export function BienestarCard({ registroHoy, fecha, hoy }: Props) {
         descanso: Number(descanso),
         notas: notas.trim() || null,
         fecha,
+        alumnoId,
       })
       if (!result.ok) setError(result.error ?? 'Error al guardar')
       else setGuardado(true)

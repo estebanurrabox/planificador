@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Menu, Dumbbell } from 'lucide-react'
+import Link from 'next/link'
+import { Menu, Dumbbell, Eye } from 'lucide-react'
 import { Sidebar } from './Sidebar'
 import { NotifBell, type Notif } from '@/components/alumno/NotifBell'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
@@ -55,7 +56,14 @@ export function ProfeShell({ profile, userId, initialNotifs, unreadCount, childr
             </div>
             <span className="text-sm font-semibold text-white">Planificador Pro</span>
           </div>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            <Link
+              href="/vista-cliente"
+              className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-blue-700"
+            >
+              <Eye className="h-4 w-4" />
+              Vista cliente
+            </Link>
             <NotifBell
               userId={userId}
               initialCount={unreadCount}

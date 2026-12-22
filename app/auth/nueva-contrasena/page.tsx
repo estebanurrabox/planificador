@@ -46,7 +46,7 @@ export default function NuevaContrasenaPage() {
 
   if (done) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#0a0a0f] via-[#14122e] to-[#0a0a0f] p-4">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#141311] via-[#2a2019] to-[#141311] p-4">
         <div className="text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500">
             <CheckCircle2 className="h-8 w-8 text-white" />
@@ -59,7 +59,7 @@ export default function NuevaContrasenaPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#0a0a0f] via-[#14122e] to-[#0a0a0f] p-4">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#141311] via-[#2a2019] to-[#141311] p-4">
       <div className="w-full max-w-sm">
 
         {/* Logo */}

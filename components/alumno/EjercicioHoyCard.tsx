@@ -1,5 +1,7 @@
 'use client'
 
+import { VideoBoton } from '@/components/video/VideoBoton'
+import { useAlumnoObjetivo } from './AlumnoObjetivo'
 import { useState, useTransition } from 'react'
 import { CheckCircle2, ChevronDown, ChevronUp, Clock, Heart, PlayCircle, Trash2 } from 'lucide-react'
 import { grupoColor, rpeButtonColor, RPE_CONFIG } from '@/lib/utils'
@@ -88,6 +90,7 @@ function initReps(ejercicio: EjercicioHoyData): string[] {
 }
 
 export function EjercicioHoyCard({ ejercicio, index, fecha }: EjercicioHoyCardProps) {
+  const alumnoId = useAlumnoObjetivo()
   const yaHecho = !!ejercicio.registroHoy
   const [isPending, startTransition] = useTransition()
   const [guardado, setGuardado] = useState(yaHecho)
@@ -154,7 +157,7 @@ export function EjercicioHoyCard({ ejercicio, index, fecha }: EjercicioHoyCardPr
   function handleEliminar() {
     if (!fecha) return
     startTransition(async () => {
-      const result = await eliminarProgreso(ejercicio.rutinaEjercicioId, fecha)
+      const result = await eliminarProgreso(ejercicio.rutinaEjercicioId, fecha, alumnoId)
       if (!result.error) {
         setGuardado(false)
         setExpandido(true)
@@ -188,6 +191,7 @@ export function EjercicioHoyCard({ ejercicio, index, fecha }: EjercicioHoyCardPr
         rpe: form.rpe !== '' ? Number(form.rpe) : null,
         notas: form.notas || null,
         fecha,
+        alumnoId,
       })
       if (!result.ok) {
         setError(result.error ?? 'Error al guardar')
@@ -230,6 +234,7 @@ export function EjercicioHoyCard({ ejercicio, index, fecha }: EjercicioHoyCardPr
         rpe: form.rpe !== '' ? Number(form.rpe) : null,
         notas: form.notas || null,
         fecha,
+        alumnoId,
         tiempo_real_segundos: cardioForm.tiempo_min ? Math.round(Number(cardioForm.tiempo_min) * 60) : null,
         fc_promedio: cardioForm.fc_promedio ? Number(cardioForm.fc_promedio) : null,
         distancia_metros: cardioForm.distancia_metros ? Number(cardioForm.distancia_metros) : null,
@@ -262,15 +267,9 @@ export function EjercicioHoyCard({ ejercicio, index, fecha }: EjercicioHoyCardPr
           <div className="flex items-center gap-2">
             <p className="font-semibold text-slate-900">{ejercicio.nombre}</p>
             {ejercicio.video_url && (
-              <a
-                href={ejercicio.video_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-red-500 hover:text-red-600 transition-colors"
-              >
+              <VideoBoton url={ejercicio.video_url} titulo={ejercicio.nombre} className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-red-500 hover:text-red-600 transition-colors">
                 <PlayCircle className="h-4 w-4" />
-              </a>
+              </VideoBoton>
             )}
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-1">

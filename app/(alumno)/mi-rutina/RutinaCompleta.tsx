@@ -1,5 +1,6 @@
 'use client'
 
+import { VideoBoton } from '@/components/video/VideoBoton'
 import { useState, Fragment } from 'react'
 import Link from 'next/link'
 import { PlayCircle, Moon, Dumbbell, Clock, ChevronDown, ClipboardList, CheckCircle2 } from 'lucide-react'
@@ -296,15 +297,9 @@ export function RutinaCompleta({ rutina, completadosHoy, bienestarPorFecha, hoy,
                             {ej?.nombre ?? 'Ejercicio'}
                           </p>
                           {ej?.video_url && (
-                            <a
-                              href={ej.video_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="shrink-0 text-red-500 hover:text-red-600 transition-colors"
-                            >
+                            <VideoBoton url={ej.video_url} titulo={ej.nombre ?? 'Ejercicio'} className="shrink-0 text-red-500 hover:text-red-600 transition-colors">
                               <PlayCircle className="h-4 w-4" />
-                            </a>
+                            </VideoBoton>
                           )}
                         </div>
                         {grupos.length > 0 && (

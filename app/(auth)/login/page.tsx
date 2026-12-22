@@ -23,7 +23,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#0a0a0f] via-[#14122e] to-[#0a0a0f] p-4">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#141311] via-[#2a2019] to-[#141311] p-4">
       <div className="w-full max-w-sm">
 
         {/* Logo */}

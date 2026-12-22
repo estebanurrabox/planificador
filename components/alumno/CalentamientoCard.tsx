@@ -1,5 +1,6 @@
 'use client'
 
+import { VideoBoton } from '@/components/video/VideoBoton'
 import { useState } from 'react'
 import { Flame, Clock, PlayCircle, ChevronDown, ChevronUp } from 'lucide-react'
 
@@ -52,15 +53,10 @@ export function CalentamientoCard({ calentamiento: c }: Props) {
             </p>
           )}
           {c.video_url && (
-            <a
-              href={c.video_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors w-fit"
-            >
+            <VideoBoton url={c.video_url} titulo={c.nombre} className="flex items-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors w-fit cursor-pointer">
               <PlayCircle className="h-4 w-4" />
               Ver video
-            </a>
+            </VideoBoton>
           )}
           {!c.descripcion && !c.video_url && (
             <p className="text-xs italic text-slate-500">Sin descripción adicional.</p>

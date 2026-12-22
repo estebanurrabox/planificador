@@ -4,6 +4,33 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { getHoyChile } from '@/lib/utils'
 
+/**
+ * Devuelve sobre qué alumno se escribe. Por defecto, el usuario logueado;
+ * si viene otro alumnoId, solo se permite cuando quien llama es profe.
+ */
+async function resolverAlumno(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  alumnoId?: string
+): Promise<{ id: string } | { error: string }> {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'No autenticado.' }
+  if (!alumnoId || alumnoId === user.id) return { id: user.id }
+
+  const { data: perfil } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single() as { data: { role: string } | null }
+  if (perfil?.role !== 'profe') return { error: 'Sin permisos.' }
+  return { id: alumnoId }
+}
+
+function revalidarVistas() {
+  revalidatePath('/rutina', 'page')
+  revalidatePath('/progreso')
+  revalidatePath('/vista-cliente')
+}
+
 export async function registrarProgreso(data: {
   rutinaEjercicioId: string
   seriesCompletadas: number
@@ -12,6 +39,7 @@ export async function registrarProgreso(data: {
   pesos_por_serie?: (number | null)[]
   rpe: number | null
   notas: string | null
+  alumnoId?: string
   fecha?: string
   tiempo_real_segundos?: number | null
   fc_promedio?: number | null
@@ -19,10 +47,8 @@ export async function registrarProgreso(data: {
 }): Promise<{ error?: string; success?: boolean }> {
   const supabase = await createClient()
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return { error: 'No autenticado.' }
+  const alumno = await resolverAlumno(supabase, data.alumnoId)
+  if ('error' in alumno) return { error: alumno.error }
 
   const hoy = data.fecha ?? getHoyChile()
 
@@ -30,7 +56,7 @@ export async function registrarProgreso(data: {
   const { data: existentes } = await supabase
     .from('registros_progreso')
     .select('id')
-    .eq('alumno_id', user.id)
+    .eq('alumno_id', alumno.id)
     .eq('rutina_ejercicio_id', data.rutinaEjercicioId)
     .eq('fecha', hoy)
     .order('created_at', { ascending: false })
@@ -58,12 +84,11 @@ export async function registrarProgreso(data: {
     if (error) return { error: 'Error al actualizar el registro.' }
   } else {
     const { error } = await (supabase.from('registros_progreso') as any)
-      .insert({ alumno_id: user.id, rutina_ejercicio_id: data.rutinaEjercicioId, fecha: hoy, ...payload })
+      .insert({ alumno_id: alumno.id, rutina_ejercicio_id: data.rutinaEjercicioId, fecha: hoy, ...payload })
     if (error) return { error: 'Error al guardar el registro.' }
   }
 
-  revalidatePath('/rutina', 'page')
-  revalidatePath('/progreso')
+  revalidarVistas()
   return { success: true }
 }
 
@@ -71,23 +96,23 @@ export async function registrarProgreso(data: {
 
 export async function eliminarProgreso(
   rutinaEjercicioId: string,
-  fecha: string
+  fecha: string,
+  alumnoId?: string
 ): Promise<{ error?: string }> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { error: 'No autenticado.' }
+  const alumno = await resolverAlumno(supabase, alumnoId)
+  if ('error' in alumno) return { error: alumno.error }
 
   const { error } = await supabase
     .from('registros_progreso')
     .delete()
-    .eq('alumno_id', user.id)
+    .eq('alumno_id', alumno.id)
     .eq('rutina_ejercicio_id', rutinaEjercicioId)
     .eq('fecha', fecha)
 
   if (error) return { error: 'Error al eliminar el registro.' }
 
-  revalidatePath('/rutina', 'page')
-  revalidatePath('/progreso')
+  revalidarVistas()
   return {}
 }
 
@@ -96,18 +121,19 @@ export async function eliminarProgreso(
 export async function registrarBienestar(data: {
   descanso: number
   notas: string | null
+  alumnoId?: string
   fecha?: string
 }): Promise<{ error?: string; success?: boolean }> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { error: 'No autenticado.' }
+  const alumno = await resolverAlumno(supabase, data.alumnoId)
+  if ('error' in alumno) return { error: alumno.error }
 
   const hoy = data.fecha ?? getHoyChile()
 
   const { data: existentes_b } = await supabase
     .from('registros_bienestar')
     .select('id')
-    .eq('alumno_id', user.id)
+    .eq('alumno_id', alumno.id)
     .eq('fecha', hoy)
     .order('created_at', { ascending: false })
     .limit(1) as { data: { id: string }[] | null }
@@ -120,12 +146,11 @@ export async function registrarBienestar(data: {
     if (error) return { error: 'Error al actualizar.' }
   } else {
     const { error } = await (supabase.from('registros_bienestar') as any)
-      .insert({ alumno_id: user.id, fecha: hoy, descanso: data.descanso, notas: data.notas })
+      .insert({ alumno_id: alumno.id, fecha: hoy, descanso: data.descanso, notas: data.notas })
     if (error) return { error: 'Error al guardar.' }
   }
 
-  revalidatePath('/rutina')
-  revalidatePath('/progreso')
+  revalidarVistas()
   return { success: true }
 }
 
@@ -228,18 +253,19 @@ export async function registrarTodoDia(data: {
     series: number
     repeticiones: string
   }>
+  alumnoId?: string
   fecha: string
 }): Promise<{ error?: string; registrados?: number }> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { error: 'No autenticado.' }
+  const alumno = await resolverAlumno(supabase, data.alumnoId)
+  if ('error' in alumno) return { error: alumno.error }
 
   // Obtener los que ya tienen registro en esa fecha
   const reIds = data.ejercicios.map((e) => e.rutinaEjercicioId)
   const { data: existentes } = await supabase
     .from('registros_progreso')
     .select('rutina_ejercicio_id')
-    .eq('alumno_id', user.id)
+    .eq('alumno_id', alumno.id)
     .eq('fecha', data.fecha)
     .in('rutina_ejercicio_id', reIds) as { data: { rutina_ejercicio_id: string }[] | null }
 
@@ -249,7 +275,7 @@ export async function registrarTodoDia(data: {
   if (pendientes.length === 0) return { registrados: 0 }
 
   const inserts = pendientes.map((e) => ({
-    alumno_id: user.id,
+    alumno_id: alumno.id,
     rutina_ejercicio_id: e.rutinaEjercicioId,
     fecha: data.fecha,
     series_completadas: e.series,
@@ -262,8 +288,7 @@ export async function registrarTodoDia(data: {
   const { error } = await (supabase.from('registros_progreso') as any).insert(inserts)
   if (error) return { error: 'Error al registrar ejercicios.' }
 
-  revalidatePath('/rutina', 'page')
-  revalidatePath('/progreso')
+  revalidarVistas()
   return { registrados: pendientes.length }
 }
 

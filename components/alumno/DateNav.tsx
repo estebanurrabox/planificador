@@ -10,9 +10,10 @@ const DIAS_ES: Record<string, string> = {
 
 interface DateNavProps {
   fecha: string   // YYYY-MM-DD
+  basePath?: string // ruta con sus parámetros fijos, p. ej. /vista-cliente?alumno=ID
 }
 
-export function DateNav({ fecha }: DateNavProps) {
+export function DateNav({ fecha, basePath = '/rutina' }: DateNavProps) {
   const router = useRouter()
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date())
   const esHoy = fecha === hoy
@@ -24,9 +25,9 @@ export function DateNav({ fecha }: DateNavProps) {
     // No ir más allá de hoy
     if (nueva > hoy) return
     if (nueva === hoy) {
-      router.push('/rutina')
+      router.push(basePath)
     } else {
-      router.push(`/rutina?fecha=${nueva}`)
+      router.push(`${basePath}${basePath.includes('?') ? '&' : '?'}fecha=${nueva}`)
     }
   }
 
