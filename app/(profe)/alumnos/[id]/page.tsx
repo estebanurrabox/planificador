@@ -1,3 +1,5 @@
+import { correoVisible, esSinCuenta } from '@/lib/alumnos'
+import { DarAccesoForm } from '@/components/alumnos/DarAccesoForm'
 import { getVisibilidad } from '@/lib/visibilidad'
 import { VisibilidadCard } from '@/components/alumnos/VisibilidadCard'
 import { notFound } from 'next/navigation'
@@ -49,6 +51,7 @@ export default async function AlumnoPerfilPage({ params }: Props) {
   if (!profile) notFound()
 
   const visibilidad = await getVisibilidad(id)
+  const sinCuenta = esSinCuenta(profile.email)
 
   const initials = [profile.nombre, profile.apellido]
     .filter(Boolean)
@@ -81,7 +84,7 @@ export default async function AlumnoPerfilPage({ params }: Props) {
             <div className="mt-1.5 flex flex-col sm:flex-row sm:flex-wrap gap-1 sm:gap-4 text-sm text-slate-500">
               <span className="flex items-center gap-1.5 text-xs sm:text-sm truncate">
                 <Mail className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-                <span className="truncate">{profile.email}</span>
+                <span className="truncate">{correoVisible(profile.email)}</span>
               </span>
               <span className="flex items-center gap-1.5 text-xs sm:text-sm">
                 <CalendarDays className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
@@ -140,6 +143,12 @@ export default async function AlumnoPerfilPage({ params }: Props) {
               Instagram
             </a>
           )}
+          <Link
+            href={`/vista-cliente?alumno=${id}`}
+            className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
+          >
+            Entrenar
+          </Link>
           <Link
             href={`/rutinas/${id}`}
             className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
@@ -234,7 +243,7 @@ export default async function AlumnoPerfilPage({ params }: Props) {
         </Link>
       </div>
 
-      <VisibilidadCard alumnoId={id} inicial={visibilidad} />
+      {!sinCuenta && <VisibilidadCard alumnoId={id} inicial={visibilidad} />}
 
       {/* Rutinas */}
       <div className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-100">
@@ -313,10 +322,12 @@ export default async function AlumnoPerfilPage({ params }: Props) {
       </div>
 
       {/* Enviar notificación */}
-      <EnviarNotifBtn
+      {!sinCuenta && (
+        <EnviarNotifBtn
         alumnoId={id}
         alumnoNombre={profile.nombre}
       />
+      )}
 
       {/* Acceso y contraseña */}
       <div className="mt-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
@@ -324,10 +335,21 @@ export default async function AlumnoPerfilPage({ params }: Props) {
           <KeyRound className="h-4 w-4 text-slate-400" />
           <p className="text-sm font-semibold text-slate-900">Acceso</p>
         </div>
-        <p className="mb-3 text-xs text-slate-500">
-          Mandá un email al alumno para que cambie su contraseña. El link expira en 1 hora.
-        </p>
-        <ResetPasswordBtn alumnoId={id} />
+        {sinCuenta ? (
+          <>
+            <p className="mb-3 text-xs text-slate-500">
+              Este alumno no tiene cuenta. Si quiere entrar a la app, pon su correo: se crea una clave temporal y conserva sus registros.
+            </p>
+            <DarAccesoForm alumnoId={id} />
+          </>
+        ) : (
+          <>
+            <p className="mb-3 text-xs text-slate-500">
+              Genera una clave temporal nueva para que el alumno vuelva a entrar.
+            </p>
+            <ResetPasswordBtn alumnoId={id} />
+          </>
+        )}
       </div>
 
       {/* Zona de peligro */}

@@ -1,5 +1,6 @@
 'use client'
 
+import { correoVisible } from '@/lib/alumnos'
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Save, User, Target, StickyNote, Phone, AtSign } from 'lucide-react'
@@ -107,7 +108,7 @@ export function PerfilForm({ alumno }: PerfilFormProps) {
 
             <Field label="Email (no editable)">
               <input
-                value={alumno.email}
+                value={correoVisible(alumno.email)}
                 disabled
                 className="input opacity-50 cursor-not-allowed"
               />

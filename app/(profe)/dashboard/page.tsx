@@ -1,4 +1,4 @@
-import { Users, BookOpen, CalendarDays, TrendingUp, PauseCircle, Dumbbell, CheckCircle2, Clock, AlertTriangle, Flame, Gauge, Moon } from 'lucide-react'
+import { Users, BookOpen, CalendarDays, TrendingUp, PauseCircle, Dumbbell, CheckCircle2, Clock, AlertTriangle, Flame } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getHoyChile } from '@/lib/utils'
 import Link from 'next/link'
@@ -140,10 +140,6 @@ async function getDashboardData() {
     ? Math.round(conAdherencia.reduce((s, a) => s + (a.adherenciaSemana ?? 0), 0) / conAdherencia.length)
     : null
 
-  // Promedios globales de la semana (solo alumnos activos con datos)
-  const rpePromedioGlobal = promedio(activos.map(a => a.rpePromSemana).filter((n): n is number => n !== null))
-  const suenoPromedioGlobal = promedio(activos.map(a => a.suenoPromSemana).filter((n): n is number => n !== null))
-
   return {
     totalAlumnos: alumnos.length,
     activos: activos.length,
@@ -155,8 +151,6 @@ async function getDashboardData() {
     metricas,
     requierenAtencion,
     adherenciaPromedio,
-    rpePromedioGlobal,
-    suenoPromedioGlobal,
     lunes,
     hoy,
   }
@@ -210,25 +204,6 @@ export default async function DashboardPage() {
           <p className="mt-0.5 text-sm text-slate-500">Adherencia promedio</p>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
-          <div className="mb-3 inline-flex rounded-xl bg-rose-50 p-2.5">
-            <Gauge className="h-5 w-5 text-rose-600" />
-          </div>
-          <p className="text-3xl font-bold text-slate-900">
-            {data.rpePromedioGlobal !== null ? data.rpePromedioGlobal : '—'}
-          </p>
-          <p className="mt-0.5 text-sm text-slate-500">RPE promedio semanal</p>
-        </div>
-
-        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
-          <div className="mb-3 inline-flex rounded-xl bg-indigo-50 p-2.5">
-            <Moon className="h-5 w-5 text-indigo-600" />
-          </div>
-          <p className="text-3xl font-bold text-slate-900">
-            {data.suenoPromedioGlobal !== null ? `${data.suenoPromedioGlobal}/7` : '—'}
-          </p>
-          <p className="mt-0.5 text-sm text-slate-500">Sueño promedio semanal</p>
-        </div>
       </div>
 
       {/* Alumnos que requieren atención */}

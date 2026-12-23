@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { crearNotificacion } from '@/lib/notificaciones'
+import { requireProfe } from '@/lib/auth/require-profe'
+import { correoSinCuenta, esSinCuenta } from '@/lib/alumnos'
 
 export async function suspenderAlumno(
   alumnoId: string,
@@ -58,17 +60,24 @@ export async function crearAlumno(
   const apellido = (formData.get('apellido') as string)?.trim()
   const email = (formData.get('email') as string)?.trim().toLowerCase()
 
-  if (!nombre || !email) {
-    return { error: 'Nombre y email son obligatorios.' }
+  // Estas acciones usan la clave de administrador: solo el profe puede llamarlas.
+  const { error: authError } = await requireProfe()
+  if (authError) return { error: authError }
+
+  if (!nombre) {
+    return { error: 'El nombre es obligatorio.' }
   }
+  const sinCuenta = !email
 
   try {
     const supabase = createAdminClient()
-    const tempPassword = generarPasswordTemporal()
+    // Sin correo: clave al azar que nadie conoce, hasta que se le dé acceso.
+    const tempPassword = sinCuenta ? crypto.randomUUID() : generarPasswordTemporal()
+    const correo = email || correoSinCuenta(crypto.randomUUID())
 
     // Crear usuario directamente con contraseña temporal (sin email)
     const { data, error } = await supabase.auth.admin.createUser({
-      email,
+      email: correo,
       password: tempPassword,
       email_confirm: true,
       user_metadata: {
@@ -93,7 +102,8 @@ export async function crearAlumno(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         .upsert({
           id: data.user.id,
-          email,
+          email: correo,
+          ...(sinCuenta ? { password_changed: true } : {}),
           nombre,
           apellido: apellido || null,
           role: 'alumno',
@@ -105,7 +115,7 @@ export async function crearAlumno(
     }
 
     // Notificación de bienvenida
-    if (data.user) {
+    if (data.user && !sinCuenta) {
       await crearNotificacion(
         data.user.id,
         'bienvenida',
@@ -117,6 +127,7 @@ export async function crearAlumno(
     revalidatePath('/alumnos')
     revalidatePath('/dashboard')
 
+    if (sinCuenta) return { success: true }
     return { success: true, tempPassword, email }
   } catch (err) {
     console.error('crearAlumno error:', err)
@@ -157,6 +168,11 @@ export async function resetearContrasenaAlumno(
 }
 
 export async function eliminarAlumno(alumnoId: string): Promise<{ error?: string }> {
+  const { supabase: sesion, error: authError } = await requireProfe()
+  if (authError) return { error: authError }
+  const { data: destino } = await sesion.from('profiles').select('role').eq('id', alumnoId).single() as { data: { role: string } | null }
+  if (destino?.role !== 'alumno') return { error: 'Solo se pueden eliminar alumnos.' }
+
   try {
     const supabase = createAdminClient()
     const { error } = await supabase.auth.admin.deleteUser(alumnoId)
@@ -168,4 +184,32 @@ export async function eliminarAlumno(alumnoId: string): Promise<{ error?: string
     return { error: 'Error inesperado al eliminar.' }
   }
   redirect('/alumnos')
+}
+
+/** Le pone correo y clave temporal a un alumno que se creó sin cuenta. Conserva sus registros. */
+export async function darAcceso(alumnoId: string, correo: string): Promise<{ error?: string; password?: string }> {
+  const { supabase, error: authError } = await requireProfe()
+  if (authError) return { error: authError }
+
+  const email = correo.trim().toLowerCase()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || esSinCuenta(email)) return { error: 'Escribe un correo válido.' }
+
+  const { data: alumno } = await supabase
+    .from('profiles').select('role, email').eq('id', alumnoId).single() as { data: { role: string; email: string } | null }
+  if (alumno?.role !== 'alumno' || !esSinCuenta(alumno.email)) return { error: 'Este alumno ya tiene cuenta.' }
+
+  const password = generarPasswordTemporal()
+  const admin = createAdminClient()
+  const { error } = await admin.auth.admin.updateUserById(alumnoId, { email, password, email_confirm: true })
+  if (error) {
+    return { error: /already|registered|exists/i.test(error.message) ? 'Ya existe un usuario con ese correo.' : 'No se pudo crear el acceso.' }
+  }
+
+  const { error: perfilError } = await (admin.from('profiles') as any)
+    .update({ email, password_changed: false })
+    .eq('id', alumnoId)
+  if (perfilError) return { error: 'Se creó el acceso, pero no se pudo actualizar la ficha.' }
+
+  revalidatePath('/alumnos')
+  return { password }
 }

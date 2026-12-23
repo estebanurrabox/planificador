@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { UserPlus, Search, ChevronRight, User, PauseCircle, KeyRound } from 'lucide-react'
 import { NuevoAlumnoModal } from './NuevoAlumnoModal'
+import { correoVisible } from '@/lib/alumnos'
 import type { Profile } from '@/lib/types/database'
 
 type Filtro = 'todos' | 'activos' | 'suspendidos'
@@ -24,7 +25,7 @@ export function AlumnosCliente({ alumnos }: AlumnosClienteProps) {
     const matchSearch =
       a.nombre.toLowerCase().includes(q) ||
       (a.apellido ?? '').toLowerCase().includes(q) ||
-      a.email.toLowerCase().includes(q)
+      correoVisible(a.email).toLowerCase().includes(q)
     const matchFiltro =
       filtro === 'todos' ? true :
       filtro === 'activos' ? !a.suspendido :
@@ -140,7 +141,7 @@ export function AlumnosCliente({ alumnos }: AlumnosClienteProps) {
                     </span>
                   )}
                 </div>
-                <p className="truncate text-sm text-slate-500">{alumno.email}</p>
+                <p className="truncate text-sm text-slate-500">{correoVisible(alumno.email)}</p>
               </div>
               <ChevronRight className="h-5 w-5 shrink-0 text-slate-300 group-hover:text-blue-500 transition-colors" />
             </Link>

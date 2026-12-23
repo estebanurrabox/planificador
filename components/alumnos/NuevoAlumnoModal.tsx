@@ -29,6 +29,8 @@ export function NuevoAlumnoModal({ open, onClose }: NuevoAlumnoModalProps) {
         setError(result.error)
       } else if (result.tempPassword && result.email) {
         setResultado({ email: result.email, tempPassword: result.tempPassword })
+      } else {
+        handleClose()
       }
     })
   }
@@ -98,7 +100,7 @@ export function NuevoAlumnoModal({ open, onClose }: NuevoAlumnoModalProps) {
           {/* WhatsApp */}
           <a
             href={`https://wa.me/?text=${encodeURIComponent(
-              `Hola! Te comparto tus datos de acceso:\n\n🌐 App: https://planificador-virid.vercel.app\n📧 Email: ${resultado.email}\n🔑 Contraseña: ${resultado.tempPassword}`
+              `Hola! Te comparto tus datos de acceso:\n\n🌐 App: ${window.location.origin}\n📧 Email: ${resultado.email}\n🔑 Contraseña: ${resultado.tempPassword}`
             )}`}
             target="_blank"
             rel="noopener noreferrer"
@@ -149,16 +151,16 @@ export function NuevoAlumnoModal({ open, onClose }: NuevoAlumnoModalProps) {
 
           <div className="space-y-1">
             <label htmlFor="email" className="block text-sm font-medium text-slate-700">
-              Email <span className="text-red-500">*</span>
+              Correo <span className="font-normal text-slate-400">(opcional)</span>
             </label>
             <input
               id="email"
               name="email"
               type="email"
-              required
               placeholder="alumno@ejemplo.com"
               className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             />
+            <p className="text-xs text-slate-400">Si entrena contigo en el gym, déjalo vacío. Puedes agregarlo después desde su ficha.</p>
           </div>
 
           {error && (
