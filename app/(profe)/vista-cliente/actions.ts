@@ -98,3 +98,89 @@ export async function traerDia(
   revalidatePath(`/rutinas/${alumnoId}`)
   return {}
 }
+
+// ── Cambiar o quitar un ejercicio desde "Entrenar" ───────────────────────────
+
+async function filaDeRutinaActiva(alumnoId: string, rutinaEjercicioId: string) {
+  const { supabase, error } = await requireProfe()
+  if (error) return { error }
+  const { data } = await supabase
+    .from('rutinas')
+    .select('dias:rutina_dias(id, ejercicios:rutina_ejercicios(*))')
+    .eq('alumno_id', alumnoId)
+    .eq('activa', true)
+    .maybeSingle()
+  const rutina = data as unknown as { dias: { id: string; ejercicios: Record<string, unknown>[] }[] } | null
+  for (const dia of rutina?.dias ?? []) {
+    const fila = dia.ejercicios.find((e) => e.id === rutinaEjercicioId)
+    if (fila) return { supabase, dia, fila }
+  }
+  return { error: 'Ese ejercicio ya no está en la rutina. Recarga la página.' }
+}
+
+function revalidarRutina(alumnoId: string) {
+  revalidatePath('/vista-cliente')
+  revalidatePath(`/rutinas/${alumnoId}`)
+}
+
+export async function listarEjercicios(): Promise<{ id: string; nombre: string }[]> {
+  const { supabase, error } = await requireProfe()
+  if (error) return []
+  const { data } = await supabase.from('ejercicios').select('id, nombre').order('nombre')
+  return (data ?? []) as { id: string; nombre: string }[]
+}
+
+export async function quitarEjercicio(alumnoId: string, rutinaEjercicioId: string): Promise<{ error?: string }> {
+  const r = await filaDeRutinaActiva(alumnoId, rutinaEjercicioId)
+  if (!r.supabase) return { error: r.error }
+
+  if (!(await quitarSinPerderHistorial(r.supabase, alumnoId, [rutinaEjercicioId]))) {
+    return { error: 'No se pudo quitar el ejercicio.' }
+  }
+
+  // Una superserie con un solo ejercicio deja de serlo.
+  const grupo = r.fila.agrupacion
+  const resto = r.dia.ejercicios.filter((e) => e.id !== rutinaEjercicioId && grupo && e.agrupacion === grupo)
+  if (resto.length === 1) {
+    await (r.supabase.from('rutina_ejercicios') as any).update({ modalidad: 'normal', agrupacion: null }).eq('id', resto[0].id)
+  }
+
+  revalidarRutina(alumnoId)
+  return {}
+}
+
+/** Cambia el ejercicio dejando series, pesos y notas iguales. Lo ya anotado sigue con el ejercicio anterior. */
+export async function cambiarEjercicio(
+  alumnoId: string,
+  rutinaEjercicioId: string,
+  ejercicioId: string,
+): Promise<{ error?: string }> {
+  const r = await filaDeRutinaActiva(alumnoId, rutinaEjercicioId)
+  if (!r.supabase) return { error: r.error }
+
+  const { count, error: conteo } = await r.supabase
+    .from('registros_progreso')
+    .select('id', { count: 'exact', head: true })
+    .eq('rutina_ejercicio_id', rutinaEjercicioId)
+  if (conteo) return { error: 'No se pudo cambiar el ejercicio.' }
+
+  if (!count) {
+    const { error } = await (r.supabase.from('rutina_ejercicios') as any)
+      .update({ ejercicio_id: ejercicioId })
+      .eq('id', rutinaEjercicioId)
+    if (error) return { error: 'No se pudo cambiar el ejercicio.' }
+  } else {
+    // Con registros, cambiar la fila reescribiría el historial: se crea otra y la anterior se archiva.
+    const nueva: Record<string, unknown> = { ...r.fila, ejercicio_id: ejercicioId }
+    delete nueva.id
+    delete nueva.created_at
+    const { error } = await (r.supabase.from('rutina_ejercicios') as any).insert(nueva)
+    if (error) return { error: 'No se pudo cambiar el ejercicio.' }
+    if (!(await quitarSinPerderHistorial(r.supabase, alumnoId, [rutinaEjercicioId]))) {
+      return { error: 'Se agregó el nuevo, pero no se pudo quitar el anterior.' }
+    }
+  }
+
+  revalidarRutina(alumnoId)
+  return {}
+}

@@ -3,6 +3,7 @@
 import { Fragment, useState, useTransition, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Pencil, Check, Dumbbell, Moon, Copy, CopyCheck, CalendarDays, X, Trash2, MessageCircle, Send, Loader2, FileText, Flame, Clock, PlayCircle, Layers, Save, Download } from 'lucide-react'
+import { SaltarAFecha } from './SaltarAFecha'
 import { DIAS_SEMANA, DIAS_LABELS, getWeekDates } from '@/lib/utils'
 import {
   crearRutina,
@@ -1036,6 +1037,17 @@ export function RutinaBuilder({
       {/* Contenido del día */}
       <div className="flex-1 bg-slate-50 px-3 py-4 md:p-6">
         <div className="mx-auto max-w-2xl md:max-w-4xl lg:max-w-5xl xl:max-w-6xl space-y-4 px-2 md:px-4 lg:px-6">
+
+          {/* Fecha del día abierto: al tocarla sale el calendario */}
+          {!templateMode && rutina.fecha_inicio && (
+            <SaltarAFecha
+              inicio={rutina.fecha_inicio}
+              semanas={rutina.semanas}
+              semana={semanaActiva}
+              dia={diaActivo}
+              onElegir={(sem, dia) => { setSemanaActiva(sem); setDiaActivo(dia) }}
+            />
+          )}
 
           {/* Controles del día */}
           <div className="flex items-center justify-between">

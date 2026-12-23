@@ -11,16 +11,17 @@ const DIAS_ES: Record<string, string> = {
 interface DateNavProps {
   fecha: string   // YYYY-MM-DD
   basePath?: string // ruta con sus parámetros fijos, p. ej. /vista-cliente?alumno=ID
+  permitirFuturo?: boolean // el profe puede abrir cualquier día
 }
 
-export function DateNav({ fecha, basePath = '/rutina' }: DateNavProps) {
+export function DateNav({ fecha, basePath = '/rutina', permitirFuturo = false }: DateNavProps) {
   const router = useRouter()
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date())
   const esHoy = fecha === hoy
 
   function irA(nueva: string) {
-    // No ir más allá de hoy
-    if (!nueva || nueva > hoy) return
+    // El alumno no va más allá de hoy
+    if (!nueva || (!permitirFuturo && nueva > hoy)) return
     if (nueva === hoy) {
       router.push(basePath)
     } else {
@@ -62,7 +63,7 @@ export function DateNav({ fecha, basePath = '/rutina' }: DateNavProps) {
           <input
             type="date"
             value={fecha}
-            max={hoy}
+            max={permitirFuturo ? undefined : hoy}
             onChange={(e) => irA(e.target.value)}
             onClick={(e) => e.currentTarget.showPicker?.()}
             aria-label="Elegir día en el calendario"
@@ -76,10 +77,10 @@ export function DateNav({ fecha, basePath = '/rutina' }: DateNavProps) {
         )}
       </div>
 
-      {/* Siguiente (solo si no es hoy) */}
+      {/* Siguiente */}
       <button
         onClick={() => navegar(1)}
-        disabled={esHoy}
+        disabled={esHoy && !permitirFuturo}
         className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
         aria-label="Día siguiente"
       >

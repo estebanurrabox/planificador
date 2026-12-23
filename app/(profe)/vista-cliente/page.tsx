@@ -47,7 +47,7 @@ export default async function VistaClientePage({ searchParams }: PageProps) {
 
       {cliente && dia && (
         <AlumnoObjetivoProvider key={`${cliente.id}-${fecha}`} alumnoId={cliente.id}>
-          <DateNav fecha={fecha} basePath={`/vista-cliente?alumno=${cliente.id}`} />
+          <DateNav fecha={fecha} basePath={`/vista-cliente?alumno=${cliente.id}`} permitirFuturo />
 
           {(() => {
             const ocultas = OPCIONES_VISIBILIDAD.filter((o) => dia.visibilidad && !dia.visibilidad[o.clave])

@@ -1,5 +1,6 @@
 'use client'
 
+import { EjercicioAcciones } from '@/components/profe/EjercicioAcciones'
 import { VideoBoton } from '@/components/video/VideoBoton'
 import { useAlumnoObjetivo } from './AlumnoObjetivo'
 import { useState, useTransition } from 'react'
@@ -607,6 +608,11 @@ export function EjercicioHoyCard({ ejercicio, index, fecha }: EjercicioHoyCardPr
             </button>
           </form>
         </div>
+      )}
+
+      {/* Solo el profe en "Entrenar" tiene un alumno objetivo */}
+      {alumnoId && (
+        <EjercicioAcciones alumnoId={alumnoId} rutinaEjercicioId={ejercicio.rutinaEjercicioId} nombre={ejercicio.nombre} />
       )}
     </div>
   )
