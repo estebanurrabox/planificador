@@ -144,7 +144,7 @@ export default async function PlantillaEditPage({ params }: Props) {
   const { ejerciciosLib, rutinaData, calentamientos, bloques, gruposLib } = data
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex min-h-full flex-col">
       {/* Breadcrumb */}
       <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-6 py-3">
         <Link

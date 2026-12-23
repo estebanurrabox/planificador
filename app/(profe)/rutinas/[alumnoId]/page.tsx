@@ -275,7 +275,8 @@ export default async function RutinaBuilderPage({ params }: Props) {
   }
 
   return (
-    <div className="flex h-full flex-col">
+    // Sin altura fija: se desplaza la página entera, no solo la lista de ejercicios.
+    <div className="flex min-h-full flex-col">
       {/* Breadcrumb */}
       <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-6 py-3">
         <Link

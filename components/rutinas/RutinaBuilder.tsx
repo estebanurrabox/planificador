@@ -810,7 +810,7 @@ export function RutinaBuilder({
   }
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden">
+    <div className="flex flex-1 flex-col">
       {/* Header de rutina */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3">
         <div className="flex items-center gap-2">
@@ -1002,7 +1002,8 @@ export function RutinaBuilder({
       </div>
 
       {/* Tabs de días */}
-      <div className="flex overflow-x-auto border-b border-slate-200 bg-white px-4">
+      {/* Queda pegada arriba para cambiar de día sin volver a subir */}
+      <div className="sticky top-0 z-30 flex overflow-x-auto border-b border-slate-200 bg-white px-4 shadow-sm">
         {DIAS_SEMANA.map((dia) => {
           const diaInfo = rutina.dias[semanaActiva]?.[dia] ?? { ejercicios: [], esDescanso: false }
           const count = diaInfo.ejercicios.length
@@ -1033,7 +1034,7 @@ export function RutinaBuilder({
       </div>
 
       {/* Contenido del día */}
-      <div className="flex-1 overflow-y-auto bg-slate-50 p-6">
+      <div className="flex-1 bg-slate-50 px-3 py-4 md:p-6">
         <div className="mx-auto max-w-2xl md:max-w-4xl lg:max-w-5xl xl:max-w-6xl space-y-4 px-2 md:px-4 lg:px-6">
 
           {/* Controles del día */}
