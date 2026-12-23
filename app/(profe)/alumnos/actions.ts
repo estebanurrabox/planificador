@@ -210,6 +210,7 @@ export async function darAcceso(alumnoId: string, correo: string): Promise<{ err
     .eq('id', alumnoId)
   if (perfilError) return { error: 'Se creó el acceso, pero no se pudo actualizar la ficha.' }
 
-  revalidatePath('/alumnos')
+  // Sin revalidatePath: recargaría la ficha y la clave desaparecería antes de verla.
+  // El botón "Listo" del formulario refresca la página.
   return { password }
 }
