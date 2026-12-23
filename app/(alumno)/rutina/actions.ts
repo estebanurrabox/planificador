@@ -25,6 +25,9 @@ async function resolverAlumno(
   return { id: alumnoId }
 }
 
+// La pantalla puede haber quedado vieja: el ejercicio ya no está en la rutina (clave foránea).
+const RUTINA_CAMBIO = 'La rutina cambió y ya la actualizamos. Vuelve a registrar.'
+
 function revalidarVistas() {
   revalidatePath('/rutina', 'page')
   revalidatePath('/progreso')
@@ -85,6 +88,10 @@ export async function registrarProgreso(data: {
   } else {
     const { error } = await (supabase.from('registros_progreso') as any)
       .insert({ alumno_id: alumno.id, rutina_ejercicio_id: data.rutinaEjercicioId, fecha: hoy, ...payload })
+    if (error?.code === '23503') {
+      revalidarVistas()
+      return { error: RUTINA_CAMBIO }
+    }
     if (error) return { error: 'Error al guardar el registro.' }
   }
 
@@ -286,6 +293,10 @@ export async function registrarTodoDia(data: {
   }))
 
   const { error } = await (supabase.from('registros_progreso') as any).insert(inserts)
+  if (error?.code === '23503') {
+    revalidarVistas()
+    return { error: RUTINA_CAMBIO }
+  }
   if (error) return { error: 'Error al registrar ejercicios.' }
 
   revalidarVistas()
