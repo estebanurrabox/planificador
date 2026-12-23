@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { requireProfe } from '@/lib/auth/require-profe'
 import { DIAS_SEMANA } from '@/lib/utils'
+import { quitarSinPerderHistorial } from '@/lib/rutina/archivo'
 import type { DiaSemana } from '@/lib/types/database'
 
 export type ModoTraer = 'mover' | 'copiar'
@@ -19,7 +20,7 @@ interface DiaFila {
 /**
  * Lleva los ejercicios de un día de la rutina a otro de la misma semana.
  * "Mover" solo cambia de día las filas (mismo id), para no perder el historial registrado.
- * Si el destino ya tiene ejercicios, los nuevos se agregan al final: nunca se borra ninguno.
+ * El día de destino se reemplaza: lo que tenía sale de la rutina, conservando lo ya anotado.
  */
 export async function traerDia(
   alumnoId: string,
@@ -43,12 +44,11 @@ export async function traerDia(
   if (origen.dia_semana === destino) return { error: 'Es el mismo día.' }
 
   const existente = rutina.dias.find((d) => d.dia_semana === destino && d.semana_numero === origen.semana_numero)
-  const destinoVacio = !existente?.ejercicios.length
+  // Se anotan antes de agregar nada, para quitar solo lo que ya estaba.
+  const reemplazados = (existente?.ejercicios ?? []).map((e) => String(e.id))
 
-  // El nombre y el calentamiento viajan con el día, salvo que el destino ya tenga ejercicios.
-  const datosDia = destinoVacio
-    ? { es_descanso: false, nombre: origen.nombre, calentamiento_id: origen.calentamiento_id }
-    : { es_descanso: false }
+  // El nombre y el calentamiento viajan con el día.
+  const datosDia = { es_descanso: false, nombre: origen.nombre, calentamiento_id: origen.calentamiento_id }
 
   let destinoId = existente?.id
   if (destinoId) {
@@ -63,13 +63,12 @@ export async function traerDia(
     destinoId = (nuevo as { id: string }).id
   }
 
-  const base = Math.max(-1, ...(existente?.ejercicios ?? []).map((e) => Number(e.orden))) + 1
   const ordenados = [...origen.ejercicios].sort((a, b) => Number(a.orden) - Number(b.orden))
 
   if (modo === 'copiar') {
     const copias = ordenados.map((e, i) => {
       // Todas las columnas (series, pesos, cardio…) menos las propias de la fila.
-      const copia: Record<string, unknown> = { ...e, dia_id: destinoId, orden: base + i }
+      const copia: Record<string, unknown> = { ...e, dia_id: destinoId, orden: i }
       delete copia.id
       delete copia.created_at
       return copia
@@ -79,7 +78,7 @@ export async function traerDia(
   } else {
     for (const [i, e] of ordenados.entries()) {
       const { error } = await (supabase.from('rutina_ejercicios') as any)
-        .update({ dia_id: destinoId, orden: base + i })
+        .update({ dia_id: destinoId, orden: i })
         .eq('id', e.id)
       if (error) return { error: 'No se pudieron mover todos los ejercicios. Revisa la rutina.' }
     }
@@ -88,6 +87,11 @@ export async function traerDia(
       .update({ es_descanso: true, nombre: null, calentamiento_id: null })
       .eq('id', origen.id)
     if (error) return { error: 'Se movieron los ejercicios, pero no se pudo vaciar el día de origen.' }
+  }
+
+  // Al final: si algo de arriba falla, el día conserva lo que tenía.
+  if (!(await quitarSinPerderHistorial(supabase, alumnoId, reemplazados))) {
+    return { error: 'Se trajo el día, pero no se pudo quitar lo anterior. Revisa la rutina.' }
   }
 
   revalidatePath('/vista-cliente')

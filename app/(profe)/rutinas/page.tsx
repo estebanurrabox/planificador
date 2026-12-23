@@ -1,3 +1,4 @@
+import { RUTINA_ARCHIVO } from '@/lib/rutina/archivo'
 import Link from 'next/link'
 import { CalendarDays, ChevronRight, UserCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
@@ -18,6 +19,7 @@ async function getRutinas(): Promise<RutinaRow[]> {
     .from('rutinas')
     .select('id, nombre, activa, fecha_inicio, alumno_id, alumno:profiles!alumno_id(nombre, apellido)')
     .eq('is_template', false)
+    .neq('nombre', RUTINA_ARCHIVO)
     .order('activa', { ascending: false })
     .order('created_at', { ascending: false }) as { data: any[] | null }
 

@@ -1,3 +1,4 @@
+import { RUTINA_ARCHIVO } from '@/lib/rutina/archivo'
 import { correoVisible, esSinCuenta } from '@/lib/alumnos'
 import { DarAccesoForm } from '@/components/alumnos/DarAccesoForm'
 import { getVisibilidad } from '@/lib/visibilidad'
@@ -32,6 +33,7 @@ async function getAlumnoData(id: string) {
       .from('rutinas')
       .select('id, nombre, activa, fecha_inicio, fecha_fin, created_at')
       .eq('alumno_id', id)
+      .neq('nombre', RUTINA_ARCHIVO)
       .order('activa', { ascending: false })
       .order('created_at', { ascending: false }),
   ])

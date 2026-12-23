@@ -33,6 +33,7 @@ export function TraerDia({ alumnoId, destino, dias, seRepite, yaTieneEjercicios 
   if (dias.length === 0) return null
 
   function traer(origenId: string, modo: ModoTraer) {
+    if (yaTieneEjercicios && !window.confirm(`Se quita lo que hay el ${hoyLabel} y se pone este día. ¿Seguir?`)) return
     setError(null)
     startTransition(async () => {
       const res = await traerDia(alumnoId, origenId, destino, modo)
@@ -51,7 +52,7 @@ export function TraerDia({ alumnoId, destino, dias, seRepite, yaTieneEjercicios 
       <Modal open={abierto} onClose={() => setAbierto(false)} title={`Traer al ${hoyLabel}`} className="max-h-[90vh] overflow-y-auto">
         <p className="mb-3 text-xs text-slate-500">
           <b>Mover</b> lo saca de su día. <b>Copiar</b> lo deja también donde estaba.
-          {yaTieneEjercicios && ` El ${hoyLabel} ya tiene ejercicios: estos se agregan al final.`}
+          {yaTieneEjercicios && ` Lo que hay el ${hoyLabel} se quita de la rutina; lo ya anotado queda en el historial.`}
           {seRepite && ' Tu rutina repite una sola semana, así que el cambio queda para las próximas.'}
         </p>
         <ul className="space-y-2">
