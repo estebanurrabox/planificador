@@ -349,7 +349,7 @@ export async function copiarDia(
   // Cargar el día origen (incluyendo calentamiento)
   const { data: origen } = await supabase
     .from('rutina_dias')
-    .select('id, calentamiento_id, ejercicios:rutina_ejercicios(ejercicio_id, orden, series, repeticiones, peso_objetivo, descanso_segundos, duracion_segundos, notas, rpe_objetivo, modalidad, agrupacion)')
+    .select('id, calentamiento_id, ejercicios:rutina_ejercicios(ejercicio_id, orden, series, repeticiones, peso_objetivo, descanso_segundos, duracion_segundos, notas, rpe_objetivo, modalidad, agrupacion, tipo_cardio, duracion_total_segundos, trabajo_segundos, descanso_intervalo_segundos, rondas, fc_objetivo_min, fc_objetivo_max, intensidad, metros_objetivo)')
     .eq('id', diaOrigenId)
     .maybeSingle() as { data: any | null }
 
@@ -442,7 +442,7 @@ export async function copiarSemana(
   // Obtener todos los días de la semana origen con sus ejercicios
   const { data: diasOrigen } = await supabase
     .from('rutina_dias')
-    .select('id, dia_semana, nombre, es_descanso, orden, calentamiento_id, rutina_ejercicios(ejercicio_id, orden, series, repeticiones, peso_objetivo, descanso_segundos, duracion_segundos, notas, rpe_objetivo, modalidad, agrupacion)')
+    .select('id, dia_semana, nombre, es_descanso, orden, calentamiento_id, rutina_ejercicios(ejercicio_id, orden, series, repeticiones, peso_objetivo, descanso_segundos, duracion_segundos, notas, rpe_objetivo, modalidad, agrupacion, tipo_cardio, duracion_total_segundos, trabajo_segundos, descanso_intervalo_segundos, rondas, fc_objetivo_min, fc_objetivo_max, intensidad, metros_objetivo)')
     .eq('rutina_id', rutinaId)
     .eq('semana_numero', semanaOrigen) as { data: any[] | null }
 

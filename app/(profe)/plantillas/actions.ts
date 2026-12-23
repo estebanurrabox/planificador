@@ -88,7 +88,7 @@ export async function crearRutinaDesdePlantilla(args: {
       dias:rutina_dias(
         id, dia_semana, semana_numero, nombre, es_descanso, orden, calentamiento_id,
         ejercicios:rutina_ejercicios(
-          ejercicio_id, orden, series, repeticiones, peso_objetivo, descanso_segundos, duracion_segundos, notas, rpe_objetivo, modalidad, agrupacion
+          ejercicio_id, orden, series, repeticiones, peso_objetivo, descanso_segundos, duracion_segundos, notas, rpe_objetivo, modalidad, agrupacion, tipo_cardio, duracion_total_segundos, trabajo_segundos, descanso_intervalo_segundos, rondas, fc_objetivo_min, fc_objetivo_max, intensidad, metros_objetivo
         )
       )
     `)
@@ -171,6 +171,15 @@ export async function crearRutinaDesdePlantilla(args: {
           rpe_objetivo: ej.rpe_objetivo ?? null,
           modalidad: ej.modalidad ?? 'normal',
           agrupacion: ej.agrupacion ?? null,
+          tipo_cardio: ej.tipo_cardio ?? null,
+          duracion_total_segundos: ej.duracion_total_segundos ?? null,
+          trabajo_segundos: ej.trabajo_segundos ?? null,
+          descanso_intervalo_segundos: ej.descanso_intervalo_segundos ?? null,
+          rondas: ej.rondas ?? null,
+          fc_objetivo_min: ej.fc_objetivo_min ?? null,
+          fc_objetivo_max: ej.fc_objetivo_max ?? null,
+          intensidad: ej.intensidad ?? null,
+          metros_objetivo: ej.metros_objetivo ?? null,
         })
       }
     }
