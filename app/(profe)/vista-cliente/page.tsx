@@ -13,6 +13,7 @@ import { EjerciciosDelDia } from '@/components/alumno/EjerciciosDelDia'
 import { RegistrarTodoBtn } from '@/components/alumno/RegistrarTodoBtn'
 import { ModoClienteTabs } from '@/components/profe/ModoClienteTabs'
 import { SelectorCliente } from './SelectorCliente'
+import { TraerDia } from '@/components/profe/TraerDia'
 
 interface PageProps {
   searchParams: Promise<{ alumno?: string; fecha?: string }>
@@ -80,6 +81,16 @@ export default async function VistaClientePage({ searchParams }: PageProps) {
                   </>
                 )}
               </div>
+
+              {dia.otrosDias && (
+                <TraerDia
+                  alumnoId={cliente.id}
+                  destino={dia.diaDelFecha}
+                  dias={dia.otrosDias}
+                  seRepite={dia.seRepite}
+                  yaTieneEjercicios={total > 0}
+                />
+              )}
 
               <BienestarCard registroHoy={dia.bienestarHoy} fecha={fecha} hoy={hoy} />
 

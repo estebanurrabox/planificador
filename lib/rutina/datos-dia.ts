@@ -84,6 +84,20 @@ export async function getRachaYSemana(alumnoId: string, hoy: string): Promise<Ra
   return { racha, semanaActual, lunes }
 }
 
+/** Días con ejercicios de la semana que corresponde a `fecha`, sin contar el de esa fecha. */
+function otrosDias(rutina: any, fecha: string, diaDelFecha: DiaSemana) {
+  const dias = (rutina.dias ?? []) as any[]
+  const maxSemana = Math.max(...dias.map((d) => d.semana_numero ?? 1), 1)
+  const semana = rutina.fecha_inicio ? getSemanaActualPorFecha(rutina.fecha_inicio, fecha, maxSemana) : 1
+  return {
+    seRepite: maxSemana === 1,
+    otrosDias: dias
+      .filter((d) => (d.semana_numero ?? 1) === semana && d.dia_semana !== diaDelFecha && d.ejercicios?.length)
+      .sort((a, b) => DIAS_SEMANA.indexOf(a.dia_semana) - DIAS_SEMANA.indexOf(b.dia_semana))
+      .map((d) => ({ id: d.id as string, dia: d.dia_semana as DiaSemana, nombre: d.nombre as string | null, ejercicios: d.ejercicios.length as number })),
+  }
+}
+
 // ── Fetch ─────────────────────────────────────────────────────────────────────
 
 export async function getDatosDia(
@@ -251,6 +265,8 @@ export async function getDatosDia(
       : rawCal
     : null
 
+  const resto = otrosDias(rawRutina, fecha, diaDelFecha)
+
   return {
     rutina: { id: rawRutina.id, nombre: rawRutina.nombre },
     fechaInicio: (rawRutina.fecha_inicio as string | null) ?? null,
@@ -265,5 +281,7 @@ export async function getDatosDia(
     diaDelFecha,
     visibilidad,
     semanaNoDisponible,
+    seRepite: resto.seRepite,
+    otrosDias: resto.otrosDias,
   }
 }
