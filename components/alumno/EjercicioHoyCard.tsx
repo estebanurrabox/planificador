@@ -9,7 +9,7 @@ import { grupoColor, rpeButtonColor, RPE_CONFIG } from '@/lib/utils'
 import { eliminarProgreso } from '@/app/(alumno)/rutina/actions'
 import { offlineWrite } from '@/lib/offline-write'
 import { MODALIDADES, type Modalidad } from '@/lib/modalidades'
-import { fechaCorta } from '@/lib/fechas'
+import { SesionAnterior, type SesionPrevia } from './SesionAnterior'
 import { formatCardioPrescripcion } from '@/components/rutinas/CardioConfigForm'
 import type { GrupoMuscular } from '@/lib/types/database'
 
@@ -38,9 +38,8 @@ export interface EjercicioHoyData {
   intensidad?: string | null
   metros_objetivo?: number | null
   ultimoPeso: number | null
-  ultimasReps: string | null
   ultimosPesos?: (number | null)[] | null
-  ultimaFecha?: string | null
+  anterior?: SesionPrevia | null
   registroHoy: {
     series_completadas: number | null
     repeticiones_realizadas: string | null
@@ -92,12 +91,13 @@ function initPesos(ejercicio: EjercicioHoyData): string[] {
 
 function initReps(ejercicio: EjercicioHoyData): string[] {
   const n = ejercicio.series
+  const prescrito = ejercicio.duracion_segundos ? `${ejercicio.duracion_segundos} s` : ejercicio.repeticiones
   const existing = ejercicio.registroHoy?.repeticiones_realizadas
   if (existing) {
     const arr = existing.split(',').map(s => s.trim())
     return Array(n).fill('').map((_, i) => arr[i] ?? arr[arr.length - 1] ?? ejercicio.repeticiones)
   }
-  return Array(n).fill(ejercicio.repeticiones)
+  return Array(n).fill(prescrito)
 }
 
 export function EjercicioHoyCard({ ejercicio, index, fecha }: EjercicioHoyCardProps) {
@@ -117,6 +117,7 @@ export function EjercicioHoyCard({ ejercicio, index, fecha }: EjercicioHoyCardPr
   })
 
   const esCardio = ejercicio.modalidad === 'cardio'
+  const porTiempo = ejercicio.duracion_segundos != null || /\d\s*(s|seg|min)\b/i.test(ejercicio.repeticiones)
 
   // ── Form state específico para cardio
   // Tiempo sugerido = series * (trabajo + intervalo) — del nuevo modelo
@@ -351,6 +352,12 @@ export function EjercicioHoyCard({ ejercicio, index, fecha }: EjercicioHoyCardPr
             )}
           </div>
 
+          {ejercicio.anterior && (
+            <div className="mb-3">
+              <SesionAnterior sesion={ejercicio.anterior} esCardio />
+            </div>
+          )}
+
           <form onSubmit={handleGuardarCardio} className="space-y-3">
             <div className="grid grid-cols-3 gap-2">
               <div>
@@ -457,16 +464,7 @@ export function EjercicioHoyCard({ ejercicio, index, fecha }: EjercicioHoyCardPr
 
           {/* Contexto */}
           <div className="mb-4 mt-3 flex flex-wrap gap-3">
-            {ejercicio.ultimoPeso !== null && (
-              <div className="flex items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-1.5">
-                <span className="text-xs font-medium text-blue-700">
-                  Última vez{ejercicio.ultimaFecha ? ` (${fechaCorta(ejercicio.ultimaFecha)})` : ''}:{' '}
-                  {ejercicio.ultimosPesos?.some((p) => p != null)
-                    ? ejercicio.ultimosPesos.map((p) => p ?? '—').join(' · ')
-                    : ejercicio.ultimoPeso}{' '}kg × {ejercicio.ultimasReps}
-                </span>
-              </div>
-            )}
+            {ejercicio.anterior && <SesionAnterior sesion={ejercicio.anterior} esCardio={false} />}
             {/* Descanso: oculto si es parte de biserie/superserie/triserie (se muestra a nivel grupo) */}
             {ejercicio.descanso_segundos && !['biserie', 'superserie', 'triserie'].includes(ejercicio.modalidad) && (
               <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-1.5">
@@ -505,7 +503,9 @@ export function EjercicioHoyCard({ ejercicio, index, fecha }: EjercicioHoyCardPr
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <label className="text-xs font-medium text-slate-700">
-                  {numSeries === 1 ? 'Repeticiones' : 'Reps por serie'}
+                  {porTiempo
+                    ? (numSeries === 1 ? 'Tiempo' : 'Tiempo por serie')
+                    : (numSeries === 1 ? 'Repeticiones' : 'Reps por serie')}
                 </label>
                 {numSeries > 1 && repsSync[0] !== '' && (
                   <button

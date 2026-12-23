@@ -1,3 +1,4 @@
+import type { SesionPrevia } from '@/components/alumno/SesionAnterior'
 import { createClient } from '@/lib/supabase/server'
 import { DIAS_SEMANA, getHoyChile, getSemanaActualPorFecha } from '@/lib/utils'
 import { getVisibilidad } from '@/lib/visibilidad'
@@ -173,33 +174,41 @@ export async function getDatosDia(
     ? (diaHoy.ejercicios ?? []).map((re: any) => re.id)
     : []
 
-  // Lo que levantó la última vez en cada ejercicio, sin importar la semana o el día de la rutina:
-  // así las sesiones siguientes traen los pesos, aunque el día se haya movido.
-  const ultimosRegistros: Record<string, { peso: number | null; pesos: (number | null)[] | null; reps: string | null; fecha: string }> = {}
+  // La última sesión de cada ejercicio, sin importar la semana o el día de la rutina: así las
+  // sesiones siguientes se pueden comparar, aunque el día se haya movido.
+  const previas: Record<string, SesionPrevia> = {}
+  const conPeso: Record<string, SesionPrevia> = {}
   const ejerciciosIds: string[] = rutinaEjerciciosIds.length > 0
     ? (diaHoy.ejercicios ?? []).map((re: any) => re.ejercicio?.id).filter(Boolean)
     : []
   if (ejerciciosIds.length > 0) {
     const { data: historico } = await supabase
       .from('registros_progreso')
-      .select('peso_utilizado, pesos_por_serie, repeticiones_realizadas, fecha, fila:rutina_ejercicios!inner(ejercicio_id)')
+      .select('fecha, series_completadas, repeticiones_realizadas, peso_utilizado, pesos_por_serie, rpe, notas, tiempo_real_segundos, fc_promedio, distancia_metros, fila:rutina_ejercicios!inner(ejercicio_id)')
       .eq('alumno_id', alumnoId)
       .in('fila.ejercicio_id', ejerciciosIds)
-      .not('peso_utilizado', 'is', null)
       .lt('fecha', fecha)
       .order('fecha', { ascending: false })
       .order('created_at', { ascending: false }) as { data: any[] | null }
 
     for (const r of historico ?? []) {
       const id = r.fila?.ejercicio_id
-      if (id && !ultimosRegistros[id]) {
-        ultimosRegistros[id] = {
-          peso: r.peso_utilizado,
-          pesos: r.pesos_por_serie ?? null,
-          reps: r.repeticiones_realizadas,
-          fecha: r.fecha,
-        }
+      if (!id) continue
+      const sesion: SesionPrevia = {
+        fecha: r.fecha,
+        series: r.series_completadas,
+        reps: r.repeticiones_realizadas,
+        peso: r.peso_utilizado,
+        pesos: r.pesos_por_serie ?? null,
+        rpe: r.rpe,
+        notas: r.notas,
+        tiempoSegundos: r.tiempo_real_segundos,
+        fc: r.fc_promedio,
+        metros: r.distancia_metros,
       }
+      previas[id] ??= sesion
+      // Para rellenar las casillas sirve la última que sí tenga peso.
+      if (sesion.peso != null) conPeso[id] ??= sesion
     }
   }
 
@@ -251,10 +260,9 @@ export async function getDatosDia(
       fc_objetivo_max: re.fc_objetivo_max ?? null,
       intensidad: re.intensidad ?? null,
       metros_objetivo: re.metros_objetivo ?? null,
-      ultimoPeso: ultimosRegistros[re.ejercicio?.id]?.peso ?? null,
-      ultimosPesos: ultimosRegistros[re.ejercicio?.id]?.pesos ?? null,
-      ultimasReps: ultimosRegistros[re.ejercicio?.id]?.reps ?? null,
-      ultimaFecha: ultimosRegistros[re.ejercicio?.id]?.fecha ?? null,
+      ultimoPeso: conPeso[re.ejercicio?.id]?.peso ?? null,
+      ultimosPesos: conPeso[re.ejercicio?.id]?.pesos ?? null,
+      anterior: previas[re.ejercicio?.id] ?? null,
       registroHoy: registrosDia[re.id] ?? null,
     }))
 
