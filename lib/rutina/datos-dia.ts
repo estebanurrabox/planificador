@@ -173,22 +173,31 @@ export async function getDatosDia(
     ? (diaHoy.ejercicios ?? []).map((re: any) => re.id)
     : []
 
-  // Último registro histórico por ejercicio (antes de la fecha seleccionada)
-  const ultimosRegistros: Record<string, { peso: number | null; reps: string | null }> = {}
-  if (rutinaEjerciciosIds.length > 0) {
+  // Lo que levantó la última vez en cada ejercicio, sin importar la semana o el día de la rutina:
+  // así las sesiones siguientes traen los pesos, aunque el día se haya movido.
+  const ultimosRegistros: Record<string, { peso: number | null; pesos: (number | null)[] | null; reps: string | null; fecha: string }> = {}
+  const ejerciciosIds: string[] = rutinaEjerciciosIds.length > 0
+    ? (diaHoy.ejercicios ?? []).map((re: any) => re.ejercicio?.id).filter(Boolean)
+    : []
+  if (ejerciciosIds.length > 0) {
     const { data: historico } = await supabase
       .from('registros_progreso')
-      .select('rutina_ejercicio_id, peso_utilizado, repeticiones_realizadas, fecha')
+      .select('peso_utilizado, pesos_por_serie, repeticiones_realizadas, fecha, fila:rutina_ejercicios!inner(ejercicio_id)')
       .eq('alumno_id', alumnoId)
-      .in('rutina_ejercicio_id', rutinaEjerciciosIds)
+      .in('fila.ejercicio_id', ejerciciosIds)
+      .not('peso_utilizado', 'is', null)
       .lt('fecha', fecha)
-      .order('fecha', { ascending: false }) as { data: any[] | null }
+      .order('fecha', { ascending: false })
+      .order('created_at', { ascending: false }) as { data: any[] | null }
 
     for (const r of historico ?? []) {
-      if (!ultimosRegistros[r.rutina_ejercicio_id]) {
-        ultimosRegistros[r.rutina_ejercicio_id] = {
+      const id = r.fila?.ejercicio_id
+      if (id && !ultimosRegistros[id]) {
+        ultimosRegistros[id] = {
           peso: r.peso_utilizado,
+          pesos: r.pesos_por_serie ?? null,
           reps: r.repeticiones_realizadas,
+          fecha: r.fecha,
         }
       }
     }
@@ -242,8 +251,10 @@ export async function getDatosDia(
       fc_objetivo_max: re.fc_objetivo_max ?? null,
       intensidad: re.intensidad ?? null,
       metros_objetivo: re.metros_objetivo ?? null,
-      ultimoPeso: ultimosRegistros[re.id]?.peso ?? null,
-      ultimasReps: ultimosRegistros[re.id]?.reps ?? null,
+      ultimoPeso: ultimosRegistros[re.ejercicio?.id]?.peso ?? null,
+      ultimosPesos: ultimosRegistros[re.ejercicio?.id]?.pesos ?? null,
+      ultimasReps: ultimosRegistros[re.ejercicio?.id]?.reps ?? null,
+      ultimaFecha: ultimosRegistros[re.ejercicio?.id]?.fecha ?? null,
       registroHoy: registrosDia[re.id] ?? null,
     }))
 

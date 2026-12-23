@@ -9,6 +9,7 @@ import { grupoColor, rpeButtonColor, RPE_CONFIG } from '@/lib/utils'
 import { eliminarProgreso } from '@/app/(alumno)/rutina/actions'
 import { offlineWrite } from '@/lib/offline-write'
 import { MODALIDADES, type Modalidad } from '@/lib/modalidades'
+import { fechaCorta } from '@/lib/fechas'
 import { formatCardioPrescripcion } from '@/components/rutinas/CardioConfigForm'
 import type { GrupoMuscular } from '@/lib/types/database'
 
@@ -38,6 +39,8 @@ export interface EjercicioHoyData {
   metros_objetivo?: number | null
   ultimoPeso: number | null
   ultimasReps: string | null
+  ultimosPesos?: (number | null)[] | null
+  ultimaFecha?: string | null
   registroHoy: {
     series_completadas: number | null
     repeticiones_realizadas: string | null
@@ -76,7 +79,14 @@ function initPesos(ejercicio: EjercicioHoyData): string[] {
       arr[i] != null ? String(arr[i]) : (ejercicio.peso_objetivo != null ? String(ejercicio.peso_objetivo) : '')
     )
   }
-  const def = ejercicio.registroHoy?.peso_utilizado ?? ejercicio.peso_objetivo
+  // Sin registro todavía: se rellena con lo que levantó la última vez, serie por serie.
+  const anteriores = ejercicio.ultimosPesos
+  if (!ejercicio.registroHoy && anteriores?.some((p) => p != null)) {
+    return Array(n).fill('').map((_, i) => String(anteriores[i] ?? ejercicio.ultimoPeso ?? ''))
+  }
+  const def = ejercicio.registroHoy?.peso_utilizado
+    ?? (ejercicio.registroHoy ? null : ejercicio.ultimoPeso)
+    ?? ejercicio.peso_objetivo
   return Array(n).fill(def != null ? String(def) : '')
 }
 
@@ -311,7 +321,7 @@ export function EjercicioHoyCard({ ejercicio, index, fecha }: EjercicioHoyCardPr
                 {ejercicio.series}×{ejercicio.duracion_segundos
                   ? formatDuracion(ejercicio.duracion_segundos)
                   : ejercicio.repeticiones}
-                {ejercicio.peso_objetivo ? ` · ${ejercicio.peso_objetivo}kg` : ''}
+                {ejercicio.ultimoPeso ?? ejercicio.peso_objetivo ? ` · ${ejercicio.ultimoPeso ?? ejercicio.peso_objetivo}kg` : ''}
                 {ejercicio.rpe_objetivo ? ` · RPE ${ejercicio.rpe_objetivo}` : ''}
               </span>
             )}
@@ -450,7 +460,10 @@ export function EjercicioHoyCard({ ejercicio, index, fecha }: EjercicioHoyCardPr
             {ejercicio.ultimoPeso !== null && (
               <div className="flex items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-1.5">
                 <span className="text-xs font-medium text-blue-700">
-                  Última vez: {ejercicio.ultimoPeso}kg × {ejercicio.ultimasReps}
+                  Última vez{ejercicio.ultimaFecha ? ` (${fechaCorta(ejercicio.ultimaFecha)})` : ''}:{' '}
+                  {ejercicio.ultimosPesos?.some((p) => p != null)
+                    ? ejercicio.ultimosPesos.map((p) => p ?? '—').join(' · ')
+                    : ejercicio.ultimoPeso}{' '}kg × {ejercicio.ultimasReps}
                 </span>
               </div>
             )}
